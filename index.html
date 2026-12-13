@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bright Wave High School</title>
+  <meta name="description" content="Bright Wave High School Management System">
+  <meta name="theme-color" content="#1f4fd8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bright Wave">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f3f6fb; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+    #wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #14286e; }
+    #wait img { width: 96px; height: 96px; }
+    #wait p { margin: 0; font-weight: 600; }
+    #install { position: fixed; z-index: 5; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; gap: 8px; align-items: center;
+      background: #14286e; color: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(20,40,110,.3); font-size: 14px; }
+    #install button { font: inherit; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+    #install .yes { background: #1f4fd8; color: #fff; font-weight: 700; }
+    #install .no { background: transparent; color: #cdd8ff; }
+  </style>
+</head>
+<body>
+  <div id="wait"><img src="icon-192.png" alt=""><p>Opening the school system…</p></div>
+  <div id="install" role="dialog" aria-label="Install"><span>Add Bright Wave to your home screen?</span>
+    <button class="yes" type="button">Install</button><button class="no" type="button">Not now</button></div>
+  <script>
+    // The school system runs on Google Apps Script. Showing it inside this page hides Google's
+    // banner, and the manifest lets phones open it full screen from the home screen.
+    var APP = 'https://script.google.com/macros/s/AKfycbwSiFV_tVm0EYA64MbOSyXRR_cOT2hcpQxZ8aayQCD3G6Ti95ov7-miaIuRM2Nq0GkCcw/exec';
+    var params = new URLSearchParams(location.search);
+    var src = APP;
+    var setpw = params.get('setpw');
+    if (setpw && /^[a-f0-9]{64}$/.test(setpw)) {
+      src += '?setpw=' + setpw;
+      history.replaceState(null, '', location.pathname); // keep the one-time link out of history
+    }
+    var f = document.createElement('iframe');
+    f.title = 'Bright Wave High School Management System';
+    f.allow = 'clipboard-write';
+    f.src = src;
+    f.onload = function () { var w = document.getElementById('wait'); if (w) w.remove(); };
+    document.body.appendChild(f);
+
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+    var deferred = null, bar = document.getElementById('install');
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault(); deferred = e;
+      if (localStorage.getItem('bw-install-dismissed')) return;
+      bar.style.display = 'flex';
+    });
+    bar.querySelector('.yes').onclick = function () { bar.style.display = 'none'; if (deferred) deferred.prompt(); };
+    bar.querySelector('.no').onclick = function () { bar.style.display = 'none'; localStorage.setItem('bw-install-dismissed', '1'); };
+  </script>
+</body>
+</html>
