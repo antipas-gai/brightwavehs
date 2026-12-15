@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612151210">
+  <meta name="bw-build" content="202612151238">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -295,7 +295,7 @@
     boarding: 'M3 21V9l9-6 9 6v12M3 21h18M7 21v-5h10v5M7 13h2M15 13h2', hr: 'M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M15 13l2 4 2-4', payroll: 'M2 6h20v12H2zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6 9v6M18 9v6', discipline: 'M12 3v18M7 21h10M4 7h16M4 7l-2.5 6a3 3 0 0 0 5 0zM20 7l-2.5 6a3 3 0 0 0 5 0z', health: 'M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11zM12 9v5M9.5 11.5h5',
     stores: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', library: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7',
     notices: 'M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6', meetings: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
-    integrity: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', monthly: 'M18 20V10M12 20V4M6 20v-6', reports: 'M3 3v18h18M7 14l4-4 4 4 5-5', system: 'M4 6h16M4 12h16M4 18h16M8 6v0M8 12v0M8 18v0', yearend: 'M5 12h14M13 6l6 6-6 6',
+    integrity: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', monthly: 'M18 20V10M12 20V4M6 20v-6', children: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0', parentlogins: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M23 21v-2a4 4 0 0 0-3-3.87', reports: 'M3 3v18h18M7 14l4-4 4 4 5-5', system: 'M4 6h16M4 12h16M4 18h16M8 6v0M8 12v0M8 18v0', yearend: 'M5 12h14M13 6l6 6-6 6',
     signout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
   };
   function icon(name) {
@@ -417,6 +417,7 @@
     // The first dashboard comes back with the sign-in check: one trip to the server instead of two.
     return call('auth.me', { withDashboard: true }).then(function (d) {
       state.firstDashboard = d.dashboard || null;
+      state.parentHome = d.parentHome || null;
       state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.unread = d.unread || 0;
       if (d.user.mustChangePassword) { renderChangePassword(true); throw { code: 'PASSWORD_CHANGE_REQUIRED' }; }
     });
@@ -560,6 +561,7 @@
 
   // ---- Shell and navigation -----------------------------------------------------------------
   var VIEWS = [
+    { id: 'parentlogins', group: 'School', label: 'Parent logins', show: function () { return can('parents', 'V'); }, render: viewParentLogins },
     { id: 'dashboard', group: 'Home', label: 'Dashboard', show: function () { return true; }, render: viewDashboard },
     { id: 'approvals', group: 'Home', label: 'Approvals', show: function () { return true; }, render: viewApprovals },
     { id: 'alerts', group: 'Home', label: 'Alerts', show: function () { return true; }, render: viewAlerts },
@@ -589,9 +591,14 @@
     { id: 'audit', group: 'Administration', label: 'Audit log', show: function () { return can('audit_log', 'V'); }, render: viewAudit },
     { id: 'account', group: 'My account', label: 'My account', show: function () { return true; }, render: viewAccount }
   ];
+  var PARENT_VIEWS = [
+    { id: 'children', group: 'Home', label: 'My children', show: function () { return true; }, render: viewParentHome },
+    { id: 'account', group: 'My account', label: 'My account', show: function () { return true; }, render: viewAccount }
+  ];
 
   function route() {
-    var v = VIEWS.filter(function (x) { return x.id === state.view && x.show(); })[0] || VIEWS[0];
+    var LIST = isParent() ? PARENT_VIEWS : VIEWS;
+    var v = LIST.filter(function (x) { return x.id === state.view && x.show(); })[0] || LIST[0];
     state.view = v.id;
     if (v.id !== 'dashboard') state.firstDashboard = null;
     var backdrop = h('div', { class: 'nav-backdrop', onclick: function () { toggleMenu(false); } });
@@ -604,7 +611,7 @@
     }
     document.onkeydown = function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) toggleMenu(false); };
     var GROUPS = ['Home', 'School', 'Money', 'Administration', 'My account'];
-    var shown = VIEWS.filter(function (x) { return x.show(); }).map(function (x, i) { return { x: x, i: i }; })
+    var shown = LIST.filter(function (x) { return x.show(); }).map(function (x, i) { return { x: x, i: i }; })
       .sort(function (a, b) { return (GROUPS.indexOf(a.x.group) - GROUPS.indexOf(b.x.group)) || (a.i - b.i); })
       .map(function (o) { return o.x; });
     var navItems = [], lastGroup = null;
@@ -624,7 +631,7 @@
         menuBtn,
         logo(''),
         h('span', { class: 'brand' }, state.schoolName || 'Bright Wave', h('small', { class: 'hide-sm' }, 'School Management System')),
-        h('button', { type: 'button', id: 'alertsBtn', 'aria-label': 'Alerts', onclick: function () { state.view = 'alerts'; route(); } },
+        isParent() ? null : h('button', { type: 'button', id: 'alertsBtn', 'aria-label': 'Alerts', onclick: function () { state.view = 'alerts'; route(); } },
           'Alerts', state.unread ? h('span', { class: 'badge' }, String(state.unread)) : null),
         h('span', { class: 'who' }, h('span', { class: 'hide-sm', style: 'text-align:right;line-height:1.2' }, h('b', { style: 'color:var(--navy);display:block' }, state.user.fullName), (state.user.roleNames || []).slice(0, 2).join(', ')),
           h('span', { class: 'avatar', 'aria-hidden': 'true' }, initials(state.user.fullName)))),
@@ -5303,6 +5310,178 @@
       box.appendChild(plan);
       if (!st.inTerm) preview();
     }).catch(function (x) { failed(box, x); });
+  }
+
+  // ---- Parent portal (Phase 12) ------------------------------------------------------------------
+  function isParent() { var r = (state.user && state.user.roles) || []; return r.length === 1 && r[0] === 'PARENT'; }
+
+  function viewParentHome(main) {
+    var first = state.parentHome; state.parentHome = null;
+    function show(d) {
+      clear(main).appendChild(h('div', null,
+        h('h1', null, 'My children'),
+        d.children.length ? h('div', { class: 'grid' }, d.children.map(function (c) {
+          var bal = Object.keys(c.balances || {}).filter(function (k) { return Number(c.balances[k]) !== 0; });
+          return h('button', { type: 'button', class: 'card child-card', style: 'text-align:left;cursor:pointer', onclick: function () { state.pcChild = c.id; state.pcTab = 'fees'; viewParentChild(main); } },
+            h('b', { style: 'font-size:1.1rem;color:var(--navy)' }, c.name), h('div', { class: 'muted' }, c.className + ' · ' + (c.admissionNo || '') + (c.residence === 'BOARDER' ? ' · Boarder' : ' · Day')),
+            h('div', { style: 'margin-top:.4rem' }, bal.length ? bal.map(function (k) { return h('span', { class: 'tag ' + (Number(c.balances[k]) > 0 ? 'warn' : 'ok') }, (Number(c.balances[k]) > 0 ? 'Owing ' : 'In credit ') + money(k, Math.abs(Number(c.balances[k])))); }) : h('span', { class: 'tag ok' }, 'Fees paid up')),
+            h('div', { class: 'small muted', style: 'margin-top:.4rem' }, 'Open for fees, results and attendance'));
+        })) : h('div', { class: 'card' }, h('p', null, 'No children are linked to your login yet. Please ask the school office.')),
+        h('h2', null, 'Notices from the school'),
+        d.notices.length ? d.notices.map(function (n) {
+          return h('div', { class: 'card' }, h('div', { class: 'spread' }, h('b', null, n.title), h('span', { class: 'small muted' }, fmtDate(n.publishedAt))),
+            h('p', { style: 'white-space:pre-line' }, n.body), h('div', { class: 'small muted' }, n.office || ''));
+        }) : h('p', { class: 'muted' }, 'No notices at the moment.')));
+    }
+    if (first) return show(first);
+    loading(main);
+    call('parent.home').then(show).catch(function (x) { failed(main, x); });
+  }
+
+  function viewParentChild(main) {
+    loading(main);
+    call('parent.child', { studentId: state.pcChild }).then(function (d) {
+      var s = d.student, body = h('div');
+      var tabs = [['fees', 'Fees'], ['results', 'Results'], ['attendance', 'Attendance']];
+      function tabBar() {
+        return h('div', { class: 'row no-print', role: 'tablist' }, tabs.map(function (t) {
+          return h('button', { type: 'button', class: state.pcTab === t[0] ? 'primary' : '', 'aria-selected': state.pcTab === t[0] ? 'true' : 'false', onclick: function () { state.pcTab = t[0]; render(); } }, t[1]);
+        }));
+      }
+      function render() {
+        clear(body);
+        if (state.pcTab === 'results') {
+          if (!d.results.length) { body.appendChild(h('div', { class: 'card' }, h('p', { class: 'muted' }, 'No results have been released for this year yet. Report cards appear here when the school releases them.'))); return; }
+          d.results.slice().reverse().forEach(function (r) { body.appendChild(reportCard(r, r.card, r.termNo, '')); });
+          body.appendChild(h('div', { class: 'actions no-print' }, h('button', { type: 'button', onclick: function () { window.print(); } }, 'Print')));
+        } else if (state.pcTab === 'attendance') {
+          var a = d.attendance;
+          if (!a) { body.appendChild(h('div', { class: 'card' }, h('p', { class: 'muted' }, 'No attendance this term yet.'))); return; }
+          var MARK = { A: 'Absent', L: 'Late', E: 'Excused' };
+          body.appendChild(h('div', { class: 'card' },
+            h('div', { class: 'grid' }, stat('Present this term', a.percent === null ? 'no registers yet' : a.percent + '%'), stat('Registers taken', a.sessions), stat('Absent', a.absent), stat('Late', a.late), stat('Excused', a.excused)),
+            a.recent.length ? h('div', null, h('h3', null, 'Recent'), stackTable(['Date', 'Register', 'Mark', 'Reason'], a.recent.map(function (x) { return [x.date, x.session === 'AM' ? 'Morning' : 'Afternoon', MARK[x.mark] || x.mark, x.reason || '']; }))) : null,
+            h('p', { class: 'small muted' }, 'Counted from ' + a.from + '. Morning and afternoon registers.')));
+        } else {
+          var f = d.fees, cur = Object.keys(f.balances || {});
+          body.appendChild(h('div', { class: 'card' }, h('h2', null, 'Balance'),
+            cur.length ? h('div', { class: 'grid' }, cur.map(function (k) { var v = Number(f.balances[k]); return stat(v > 0 ? 'Owing (' + k + ')' : v < 0 ? 'In credit (' + k + ')' : 'Paid up (' + k + ')', money(k, Math.abs(v))); })) : h('p', { class: 'muted' }, 'No fees billed yet.'),
+            h('p', { class: 'small muted' }, 'Pay only at the Bursar’s office or by the school’s mobile money or bank account, and always keep your receipt.')));
+          body.appendChild(h('div', { class: 'card' }, h('h2', null, 'Receipts'),
+            f.receipts.length ? stackTable(['Receipt', 'Date', 'Amount', 'Paid by', 'How'], f.receipts.map(function (r) { return [r.no, r.date, money(r.currency, r.amount), r.paidBy || '', (r.method || '').toLowerCase().replace(/_/g, ' ')]; })) : h('p', { class: 'muted' }, 'No payments yet.')));
+          body.appendChild(h('div', { class: 'card' }, h('h2', null, 'Statement'),
+            f.entries.length ? stackTable(['Date', 'For', 'Amount', 'Balance'], f.entries.slice().reverse().map(function (e) { return [e.date, e.description + ' (' + e.term + ')', money(e.currency, e.amount), money(e.currency, e.balance)]; })) : h('p', { class: 'muted' }, 'Nothing yet.')));
+        }
+      }
+      clear(main).appendChild(h('div', null,
+        h('div', { class: 'spread no-print' }, h('button', { type: 'button', onclick: function () { viewParentHome(main); } }, '← My children')),
+        h('h1', null, s.name), h('p', { class: 'muted' }, s.className + ' · ' + (s.admissionNo || '') + (s.status !== 'ACTIVE' ? ' · ' + s.status.toLowerCase() : '')),
+        tabBar(), body));
+      render();
+    }).catch(function (x) { failed(main, x); });
+  }
+
+  // ---- Parent logins (Registrar) -----------------------------------------------------------------
+  function viewParentLogins(main) {
+    var q = h('input', { type: 'search', placeholder: 'Name, phone or child', value: state.plQ || '' }), out = h('div'), page = 1;
+    function slip(username, temp, name) {
+      modal(h('div', null, h('div', { class: 'print-only', style: 'text-align:center' }, h('b', null, state.schoolName || 'Bright Wave High School')),
+        h('h2', null, 'Parent login for ' + name),
+        h('p', null, 'Open ', h('b', null, state.siteUrl || 'the school link'), ' on your phone and sign in:'),
+        h('p', { style: 'font-size:1.2rem' }, 'Username: ', h('b', null, username), h('br'), 'Temporary password: ', h('b', { style: 'font-family:monospace' }, temp)),
+        h('p', { class: 'small' }, 'You will choose your own password the first time. You will see your child’s fees, released results, attendance and school notices. Keep your password private.'),
+        h('div', { class: 'alert warn no-print' }, 'Print or copy this now. The temporary password is not shown again.'),
+        h('div', { class: 'actions no-print' }, h('button', { class: 'primary', type: 'button', onclick: function () { window.print(); } }, 'Print slip'), h('button', { type: 'button', onclick: closeModal }, 'Done'))));
+    }
+    function load() {
+      state.plQ = q.value; loading(out);
+      call('parents.list', { q: q.value.trim(), page: page }).then(function (r) {
+        clear(out);
+        if (r.canEdit) out.appendChild(h('div', { class: 'actions no-print' }, h('button', { class: 'primary', type: 'button', onclick: function () { newLogin(r.relations); } }, 'New parent login')));
+        if (!r.rows.length) { out.appendChild(h('p', { class: 'muted' }, q.value ? 'No parent login matches.' : 'No parent logins yet.')); return; }
+        out.appendChild(stackTable(['Parent', 'Username', 'Children', 'Status', ''], r.rows.map(function (a) {
+          return [h('span', null, h('b', null, a.fullName), h('div', { class: 'small muted' }, a.phone)), a.username,
+            a.children.map(function (c) { return c.name + ' (' + c.className + ')'; }).join(', ') || 'none',
+            h('span', { class: 'tag ' + (a.status === 'ACTIVE' && !a.locked ? 'ok' : 'bad') }, a.locked ? 'Locked' : a.status === 'ACTIVE' ? (a.mustChange ? 'Not signed in yet' : 'Active') : 'Disabled'),
+            h('button', { type: 'button', onclick: function () { manage(a, r); } }, 'Open')];
+        })));
+        if (r.pages > 1) out.appendChild(h('div', { class: 'row no-print' },
+          h('button', { type: 'button', disabled: page <= 1, onclick: function () { page--; load(); } }, 'Previous'), h('span', { class: 'small muted' }, 'Page ' + r.page + ' of ' + r.pages),
+          h('button', { type: 'button', disabled: page >= r.pages, onclick: function () { page++; load(); } }, 'Next')));
+      }).catch(function (x) { failed(out, x); });
+    }
+    function studentPicker(onPick) {
+      var sq = h('input', { type: 'search', placeholder: 'Type a student name or admission number' }), res = h('div');
+      var go = h('button', { type: 'button', onclick: function () {
+        loading(res);
+        call('students.list', { q: sq.value.trim(), status: 'ACTIVE' }).then(function (r) {
+          clear(res).appendChild(r.rows.length ? h('div', null, r.rows.slice(0, 10).map(function (s) {
+            return h('button', { type: 'button', style: 'display:block;margin:.2rem 0', onclick: function () { onPick(s); clear(res); sq.value = ''; } }, s.name + ' · ' + (s.className || s.classId) + ' · ' + (s.admissionNo || s.id));
+          })) : h('p', { class: 'muted small' }, 'No active student matches.'));
+        }).catch(function (x) { failed(res, x); });
+      } }, 'Find');
+      return h('div', null, h('div', { class: 'row' }, sq, go), res);
+    }
+    function newLogin(relations) {
+      var picked = {}, chips = h('div');
+      var name = h('input', { maxlength: 100 }), phone = h('input', { inputmode: 'tel', maxlength: 30 }), email = h('input', { type: 'email', maxlength: 100 });
+      var uname = h('input', { maxlength: 30, placeholder: 'Leave empty: the phone number' }), rel = h('select', null, options(relations.map(function (x) { return [x, x]; }), 'Guardian'));
+      var guard = h('div');
+      function drawChips() { clear(chips).appendChild(h('div', null, Object.keys(picked).map(function (id) { return h('span', { class: 'tag' }, picked[id], ' ', h('button', { type: 'button', class: 'link', onclick: function () { delete picked[id]; drawChips(); } }, 'remove')); }))); }
+      var err = h('div');
+      var btn = h('button', { class: 'primary', type: 'button', onclick: function () {
+        busy(btn, err, call('parents.create', { fullName: name.value, phone: phone.value, email: email.value, username: uname.value.trim(), relation: rel.value, studentIds: Object.keys(picked) }, { write: true })).then(function (r) {
+          closeModal(); load(); slip(r.account.username, r.tempPassword, r.account.fullName);
+        }).catch(function () {});
+      } }, 'Make login');
+      modal(h('div', null, h('h2', null, 'New parent login'),
+        field('Children', studentPicker(function (s) {
+          picked[s.id] = s.name; drawChips();
+          call('parents.forStudent', { studentId: s.id }).then(function (g) {
+            clear(guard).appendChild(h('div', null, g.guardians.map(function (x) {
+              return h('div', { class: 'small' }, x.name + ' (' + (x.relation || 'guardian') + ') ' + (x.phone || ''), ' ',
+                x.accountId ? h('span', { class: 'tag warn' }, 'already has a login: open it and link this child') :
+                  h('button', { type: 'button', class: 'link', onclick: function () { name.value = x.name || ''; phone.value = x.phone || ''; if (relations.indexOf(x.relation) !== -1) rel.value = x.relation; } }, 'use'));
+            })));
+          }).catch(function () {});
+        })), chips, guard,
+        h('div', { class: 'grid' }, field('Parent’s full name', name), field('Phone number', phone), field('Relation', rel), field('Username', uname, 'Parents sign in with this.'), field('Email (optional)', email)),
+        err, h('div', { class: 'actions' }, btn, h('button', { type: 'button', onclick: closeModal }, 'Cancel'))));
+    }
+    function manage(a, r) {
+      var err = h('div');
+      function act(action, payload, okMsg) {
+        return busy(null, err, call(action, Object.assign({ parentId: a.id }, payload), { write: true })).then(function (x) { toast(okMsg); return x; });
+      }
+      var rel = h('select', null, options(r.relations.map(function (x) { return [x, x]; }), 'Guardian'));
+      modal(h('div', null, h('h2', null, a.fullName), h('p', { class: 'muted' }, a.username + ' · ' + a.phone + (a.lastLogin ? ' · last signed in ' + fmtDate(a.lastLogin) : ' · never signed in')),
+        h('h3', null, 'Children'),
+        a.children.length ? h('ul', null, a.children.map(function (c) {
+          return h('li', null, c.name + ' (' + c.className + ', ' + c.relation + ') ', r.canEdit ? h('button', { type: 'button', class: 'link', onclick: function () {
+            reasonBox('Remove ' + c.name + ' from this login', function (reason) { return act('parents.unlink', { linkId: c.linkId, reason: reason }, 'Child removed.').then(function () { closeModal(); load(); }); });
+          } }, 'remove') : null);
+        })) : h('p', { class: 'muted' }, 'No children linked.'),
+        r.canEdit ? h('div', null, h('h3', null, 'Link another child'), field('Relation', rel), studentPicker(function (s) {
+          act('parents.link', { studentId: s.id, relation: rel.value }, s.name + ' linked.').then(function () { closeModal(); load(); }).catch(function () {});
+        })) : null,
+        err,
+        r.canEdit ? h('div', { class: 'actions' },
+          h('button', { type: 'button', onclick: function () { act('parents.resetPassword', {}, 'Password reset.').then(function (x) { closeModal(); load(); slip(x.username, x.tempPassword, x.fullName); }).catch(function () {}); } }, 'Reset password'),
+          h('button', { type: 'button', class: a.status === 'ACTIVE' ? 'danger' : '', onclick: function () {
+            reasonBox(a.status === 'ACTIVE' ? 'Disable this login' : 'Enable this login', function (reason) { return act('parents.setStatus', { status: a.status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE', reason: reason }, 'Saved.').then(function () { closeModal(); load(); }); });
+          } }, a.status === 'ACTIVE' ? 'Disable' : 'Enable'),
+          h('button', { type: 'button', onclick: closeModal }, 'Close')) : h('div', { class: 'actions' }, h('button', { type: 'button', onclick: closeModal }, 'Close'))));
+    }
+    function reasonBox(title, done) {
+      var ta = h('textarea', { rows: 2, maxlength: 200 }), err = h('div');
+      var b = h('button', { class: 'primary', type: 'button', onclick: function () { busy(b, err, done(ta.value)).catch(function () {}); } }, 'Confirm');
+      modal(h('div', null, h('h2', null, title), field('Reason', ta), err, h('div', { class: 'actions' }, b, h('button', { type: 'button', onclick: closeModal }, 'Cancel'))));
+    }
+    q.onkeydown = function (e) { if (e.key === 'Enter') { page = 1; load(); } };
+    clear(main).appendChild(h('div', null, h('h1', null, 'Parent logins'),
+      h('div', { class: 'card no-print' }, h('div', { class: 'row' }, q, h('button', { type: 'button', onclick: function () { page = 1; load(); } }, 'Search')),
+        h('p', { class: 'hint' }, 'Parents see only their own children: fees, released results, attendance and notices for parents. Never discipline or health.')), out));
+    load();
   }
 
   // ---- My account ----------------------------------------------------------------------------
