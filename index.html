@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612151238">
+  <meta name="bw-build" content="202612170752">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -39,39 +39,72 @@
   .logo svg { width: 100%; height: 100%; display: block; }
   .logo.crest-sm { width: 84px; height: 84px; display: flex; margin: 0 auto 1rem; }
 
-  /* Layout: white top bar with the crest, white sidebar, light blue-grey workspace */
-  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .7rem; padding: .45rem .9rem; background: #fff; color: var(--navy); border-bottom: 1px solid var(--line); box-shadow: 0 1px 8px rgba(20,40,110,.05); }
-  .topbar .logo { width: 38px; height: 38px; }
-  .topbar .brand { font-weight: 750; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.02rem; line-height: 1.15; }
-  .topbar .brand small { display: block; font-weight: 500; font-size: .72rem; color: var(--muted); letter-spacing: .02em; }
-  .badge { display: inline-block; min-width: 1.4em; margin-left: .35rem; padding: 0 .35em; border-radius: 99px; background: #e5484d; color: #fff; font-size: .75rem; line-height: 1.45em; text-align: center; font-weight: 700; }
+  /* Layout. Phones: compact top bar, bottom tab bar under the thumb, full menu slides in from "More".
+     Wide screens (900px and up): the menu stays open on the left and the bottom bar goes away. */
+  .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: .55rem; height: 56px; padding: 0 .75rem; background: #fff; color: var(--navy); border-bottom: 1px solid var(--line); }
+  .topbar .tb-crest { display: flex; flex: none; }
+  .topbar .logo { width: 36px; height: 36px; }
+  .topbar .brand { flex: 1; min-width: 0; line-height: 1.15; }
+  .topbar .tb-title { display: block; font-weight: 750; font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .brand small { display: block; font-weight: 500; font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { position: relative; width: 44px; min-height: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--navy); display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .icon-btn:hover { background: var(--wave-light); }
+  .icon-btn svg, .bottom-bar svg, nav.side a svg, .profile-menu svg { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .badge { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 99px; background: #e5484d; color: #fff; font-size: .72rem; line-height: 1.45em; text-align: center; font-weight: 700; }
+  .icon-btn .badge { position: absolute; top: 3px; right: 1px; border: 2px solid #fff; }
   @media (max-width: 480px) { .hide-sm { display: none !important; } }
-  .topbar button { background: var(--wave-light); color: var(--navy); border: 0; min-height: 40px; border-radius: 10px; }
-  .who { display: flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--muted); }
+  .avatar-btn { display: flex; align-items: center; gap: .55rem; border: 0; background: none; padding: 0 .1rem; min-height: 44px; color: var(--muted); font-weight: 400; text-align: right; }
+  .avatar-btn .who { font-size: .82rem; line-height: 1.2; } .avatar-btn .who b { display: block; color: var(--navy); }
   .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--navy); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85rem; flex: none; }
-  /* Menu: hidden on every screen size until the Menu button is pressed; slides in from the left */
+  .profile-menu { position: absolute; right: .6rem; top: 52px; z-index: 35; width: 250px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgba(20,40,110,.16); padding: .35rem; animation: pop .14s ease-out; }
+  .profile-menu .pm-head { padding: .55rem .7rem .6rem; border-bottom: 1px solid var(--line); margin-bottom: .3rem; line-height: 1.3; }
+  .profile-menu .pm-head b { display: block; color: var(--navy); }
+  .profile-menu a { display: flex; align-items: center; gap: .65rem; min-height: 44px; padding: 0 .7rem; border-radius: 8px; color: var(--ink); text-decoration: none; }
+  .profile-menu a:hover { background: var(--wave-light); }
+  .profile-menu svg { width: 19px; height: 19px; opacity: .8; }
+
   .layout { display: block; }
-  #menuBtn { display: inline-flex; align-items: center; gap: .45rem; font-weight: 650; padding: 0 .8rem; }
-  #menuBtn .bars { width: 18px; height: 2px; background: currentColor; position: relative; display: inline-block; border-radius: 2px; }
-  #menuBtn .bars::before, #menuBtn .bars::after { content: ''; position: absolute; left: 0; width: 18px; height: 2px; background: currentColor; border-radius: 2px; }
-  #menuBtn .bars::before { top: -6px; } #menuBtn .bars::after { top: 6px; }
-  nav.side { position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: 280px; max-width: 86vw; background: var(--card); padding: .6rem .6rem 1.5rem; overflow-y: auto;
-    box-shadow: 4px 0 24px rgba(20,40,110,.18); transform: translateX(-105%); transition: transform .2s ease; visibility: hidden; }
-  nav.side.open { transform: none; visibility: visible; }
-  nav.side .nav-head { display: flex; align-items: center; gap: .6rem; padding: .4rem .5rem .8rem; border-bottom: 1px solid var(--line); margin-bottom: .4rem; font-weight: 750; color: var(--navy); }
-  nav.side .nav-head .logo { width: 34px; height: 34px; }
-  nav.side .nav-head button { margin-left: auto; background: var(--wave-light); color: var(--navy); border: 0; min-height: 36px; border-radius: 10px; }
-  .nav-backdrop { position: fixed; inset: 0; z-index: 25; background: rgba(15,25,60,.35); display: none; }
-  .nav-backdrop.open { display: block; }
-  nav.side .nav-title { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: .7rem .8rem .3rem; font-weight: 700; }
-  nav.side a { display: flex; align-items: center; gap: .7rem; min-height: 44px; padding: 0 .8rem; margin: 1px 0; color: #344055; text-decoration: none; border-radius: 10px; font-weight: 500; }
-  nav.side a svg { width: 19px; height: 19px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+  nav.side { position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: 272px; max-width: 86vw; background: var(--card); padding: .5rem .55rem 1.5rem; overflow-y: auto;
+    box-shadow: 4px 0 24px rgba(20,40,110,.18); transform: translateX(-105%); transition: transform .22s cubic-bezier(.2,.8,.2,1), visibility 0s .22s; visibility: hidden; }
+  nav.side.open { transform: none; visibility: visible; transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+  nav.side .nav-head { display: flex; align-items: center; gap: .6rem; padding: .35rem .45rem .75rem; border-bottom: 1px solid var(--line); margin-bottom: .45rem; }
+  nav.side .nav-head .logo { width: 38px; height: 38px; }
+  nav.side .nav-brand { font-weight: 750; color: var(--navy); line-height: 1.1; } nav.side .nav-brand small { display: block; font-weight: 500; font-size: .75rem; color: var(--muted); }
+  nav.side .nav-close { margin-left: auto; width: 40px; min-height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--wave-light); color: var(--navy); font-size: 1.5rem; line-height: 1; }
+  .nav-backdrop { position: fixed; inset: 0; z-index: 25; background: rgba(15,25,60,.38); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .nav-backdrop.open { opacity: 1; pointer-events: auto; }
+  nav.side .nav-sep { height: 1px; background: var(--line); margin: .45rem .5rem; }
+  nav.side a { display: flex; align-items: center; gap: .75rem; min-height: 44px; padding: 0 .75rem; margin: 1px 0; color: #344055; text-decoration: none; border-radius: 10px; font-weight: 550; }
+  nav.side a svg { width: 20px; height: 20px; opacity: .75; }
   nav.side a:hover { background: #f4f7fd; }
   nav.side a.active { background: var(--wave-light); color: var(--wave); font-weight: 650; }
   nav.side a.active svg { opacity: 1; }
+  nav.side .nav-label { flex: 1; }
+  nav.side .count { background: #e5484d; color: #fff; border-radius: 99px; font-size: .72rem; font-weight: 700; padding: 0 .45rem; line-height: 1.5; }
+
+  .bottom-bar { position: fixed; z-index: 22; left: 0; right: 0; bottom: 0; display: flex; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); box-shadow: 0 -2px 12px rgba(20,40,110,.05); }
+  .bottom-bar a { position: relative; flex: 1; min-height: 60px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: .72rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .bottom-bar a.on { color: var(--wave); }
+  .bottom-bar a.on::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 3px; border-radius: 0 0 3px 3px; background: var(--wave); }
+  .bottom-bar .badge { position: absolute; top: 5px; left: calc(50% + 4px); border: 2px solid #fff; }
+  .shell.has-bottom main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+  /* Section tabs: the pages inside one menu section (e.g. Money: Fees, Payments and budget, Payroll). */
+  .section-tabs { display: flex; gap: .4rem; overflow-x: auto; padding: .7rem .9rem 0; max-width: 1180px; margin: 0 auto; scrollbar-width: none; }
+  .section-tabs::-webkit-scrollbar { display: none; }
+  .section-tabs a { flex: none; padding: .45rem .9rem; border-radius: 99px; border: 1px solid var(--line); background: #fff; color: #344055; font-weight: 600; font-size: .88rem; text-decoration: none; min-height: 38px; display: inline-flex; align-items: center; }
+  .section-tabs a.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+
   main { padding: .9rem; max-width: 1180px; margin: 0 auto; }
   @media (min-width: 900px) {
+    nav.side { transform: none; visibility: visible; width: 248px; box-shadow: none; border-right: 1px solid var(--line); z-index: 21; }
+    nav.side .nav-close, .nav-backdrop, .bottom-bar, .menu-btn { display: none !important; }
+    .topbar { margin-left: 248px; padding: 0 1.5rem; height: 60px; }
+    .topbar .tb-crest { display: none; }
+    .content { margin-left: 248px; }
+    .shell.has-bottom main { padding-bottom: 2rem; }
     main { padding: 1.5rem 2rem; }
+    .section-tabs { padding: 1rem 2rem 0; }
   }
 
   /* Cards and grids */
@@ -203,6 +236,117 @@
   .report-card .rc-head { text-align: center; border-bottom: 2px solid var(--navy); margin-bottom: .6rem; padding-bottom: .4rem; }
   .report-card textarea { flex: 1; min-width: 0; }
   @media print { .report-card { border: 0; page-break-after: always; break-after: page; } .report-card textarea { border: 0; resize: none; } }
+
+  /* Type: figures line up in columns and totals. */
+  body { font-variant-numeric: tabular-nums; }
+  .eyebrow { font-size: .74rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; margin: 1.2rem 0 .5rem; }
+  .page-head h1 { margin-bottom: .15rem; } .page-head .sub { margin: 0; font-size: .9rem; }
+  button.ghost { background: #fff; }
+
+  /* Page tabs: one line, scrolls sideways on small phones instead of wrapping into rows of buttons. */
+  .tabs { display: flex; gap: .2rem; overflow-x: auto; border-bottom: 1px solid var(--line); margin: 0 -.9rem 1rem; padding: 0 .9rem; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 0 .7rem; min-height: 46px; font-weight: 600; transition: color .15s, border-color .15s; }
+  .tabs button:hover { color: var(--navy); border-color: #c9d5f2; }
+  .tabs button.on { color: var(--wave); border-bottom-color: var(--wave); }
+  @media (min-width: 900px) { .tabs { margin: 0 0 1.2rem; padding: 0; } }
+
+  /* Dashboard */
+  .dash-cols { display: grid; gap: 0 1.6rem; grid-template-columns: 1fr; }
+  @media (min-width: 1000px) { .dash-cols { grid-template-columns: 1.15fr 1fr; } .dash-cols > div:last-child > .dash-sect:first-child .eyebrow { margin-top: 1.2rem; } }
+  .action-list { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .action-row { display: flex; align-items: center; gap: .8rem; min-height: 56px; padding: .55rem .9rem; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none; transition: background .12s; }
+  .action-row:last-child { border-bottom: 0; }
+  a.action-row:hover { background: #f7f9fe; }
+  .action-row .num { min-width: 2.1rem; height: 1.9rem; padding: 0 .4rem; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 750; flex: none; }
+  .num.bad { background: #fdecea; color: var(--bad); } .num.warn { background: #fff4e0; color: var(--warn); } .num.info { background: var(--wave-light); color: var(--wave); }
+  .action-row .al { flex: 1; font-weight: 550; line-height: 1.3; } .action-row .al small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+  .chev { color: #9aa6bb; font-size: 1.4rem; line-height: 1; }
+  .all-clear { display: block; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem; }
+  .kpi { display: block; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .85rem; color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+  a.kpi:hover { border-color: #c5d3f5; }
+  .kpi b { display: block; font-size: 1.35rem; font-weight: 750; color: var(--navy); letter-spacing: -.01em; line-height: 1.2; }
+  .kpi span { display: block; font-size: .8rem; color: var(--muted); line-height: 1.35; margin-top: .1rem; }
+  .kpi.wide { grid-column: 1 / -1; } .kpi.wide b { font-size: 1.1rem; }
+  details.duties { margin-top: 1.2rem; } details.duties h3 { margin-top: .8rem; } details.duties summary { color: var(--navy); }
+
+  /* Money summary */
+  .summary-card { background: var(--navy); color: #fff; border-radius: var(--radius); padding: 1rem 1.1rem; margin-bottom: 1rem; }
+  .summary-card .sc-label { opacity: .8; font-size: .85rem; }
+  .summary-card .sc-big { display: block; font-size: 1.45rem; font-weight: 750; letter-spacing: -.01em; margin: .1rem 0 .3rem; }
+  .summary-card .sc-row { display: flex; justify-content: space-between; gap: .8rem; padding: .55rem 0 0; margin-top: .55rem; border-top: 1px solid rgba(255,255,255,.18); font-size: .88rem; color: #fff; text-decoration: none; }
+  .summary-card .ml { display: block; white-space: nowrap; }
+  .summary-card .sc-row span:first-child { opacity: .8; } .summary-card .sc-row span:last-child { text-align: right; font-weight: 600; }
+
+  /* Number tiles on module pages: two to a row on phones, smaller. */
+  @media (max-width: 600px) {
+    .grid:has(> .stat) { grid-template-columns: 1fr 1fr; gap: .55rem; }
+    .stat { padding: .7rem .85rem .65rem; border-radius: 12px; }
+    .stat b { font-size: 1.35rem; } .stat.long { grid-column: 1 / -1; } .stat.long b { font-size: 1.05rem; }
+    .stat .small { font-size: .8rem; }
+  }
+
+  /* Lists: one tight row per record */
+  .searchbar { display: flex; gap: .5rem; margin-bottom: .6rem; } .searchbar input { flex: 1; }
+  .filter-box { margin-bottom: .6rem; } .filter-box label { margin-top: 0; }
+  .chips { display: flex; gap: .4rem; overflow-x: auto; padding-bottom: .2rem; margin-bottom: .7rem; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; min-height: 36px; padding: 0 .85rem; border-radius: 99px; font-size: .86rem; font-weight: 600; color: #44516a; border-color: var(--line); }
+  .chip.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+  ul.list { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  ul.list li { border-bottom: 1px solid var(--line); } ul.list li:last-child { border-bottom: 0; }
+  .list-row { display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .5rem .9rem; color: var(--ink); text-decoration: none; }
+  .list-row:hover { background: #f7f9fe; }
+  .list-row .initials { width: 38px; height: 38px; border-radius: 50%; background: #e8edf6; color: var(--navy); font-weight: 700; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .list-row .lr-main { flex: 1; min-width: 0; line-height: 1.3; }
+  .list-row .lr-main b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-row .lr-main small { display: block; color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .list-foot { margin: .6rem 0 0; text-align: center; }
+  .more-menu { position: relative; }
+  .more-menu summary { list-style: none; display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 1rem; border: 1px solid #ccd6e6; border-radius: 10px; background: #fff; color: #2b3650; font-weight: 600; cursor: pointer; }
+  .more-menu summary::-webkit-details-marker { display: none; }
+  .more-menu .mm-list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 15; min-width: 210px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: .3rem; box-shadow: 0 12px 32px rgba(20,40,110,.16); animation: pop .14s ease-out; }
+  .more-menu .mm-list button { display: block; width: 100%; text-align: left; border: 0; background: none; font-weight: 500; }
+  .more-menu .mm-list button:hover { background: var(--wave-light); }
+  details.more-menu { margin: 0; }
+
+  /* Loading placeholders and motion. Short and subtle; switched off when the phone asks for less motion. */
+  .skeleton { padding-top: .2rem; }
+  .sk { background: linear-gradient(90deg, #e6ebf4 0%, #f1f4fa 40%, #e6ebf4 80%); background-size: 300% 100%; border-radius: 10px; margin-bottom: .8rem; animation: shimmer 1.3s ease-in-out infinite; }
+  .sk-title { height: 28px; width: 55%; } .sk-line { height: 14px; width: 80%; } .sk-line.short { width: 40%; } .sk-block { height: 72px; }
+  @keyframes shimmer { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+  @keyframes pagein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+  main.page-in { animation: pagein .2s ease-out; }
+  .overlay .card { animation: pop .16s ease-out; }
+  button:active:not([disabled]), .action-row:active, .list-row:active, .kpi:active, .bottom-bar a:active { transform: scale(.98); }
+  button, .action-row, .list-row, .kpi { transition: background .15s, border-color .15s, transform .08s; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    button:active, .action-row:active, .list-row:active, .kpi:active, .bottom-bar a:active { transform: none; }
+  }
+
+  /* Phones: stacked tables become tight cards (label and value on one line, less padding). */
+  @media (max-width: 700px) {
+    table.stack tr { padding: .35rem 0; margin-bottom: .5rem; }
+    table.stack td { padding: .12rem .8rem; min-height: 0; font-size: .92rem; }
+    table.stack td::before { font-size: .78rem; min-width: 38%; }
+    table.stack td:empty { display: none; }
+  }
+
+  /* Sign-in on short phones: smaller crest so the Sign in button shows without scrolling. */
+  @media (max-height: 700px) and (max-width: 899px) {
+    .login-wrap { padding-top: max(.8rem, env(safe-area-inset-top)); }
+    .login-hero { padding: 0 0 .7rem; }
+    .login-hero .crest { width: 104px; height: 104px; margin-bottom: .4rem; }
+    .login-hero h1 { font-size: 1.15rem; }
+    .login-form { padding: 1rem 1.1rem 1rem; }
+    .login-form h2 { font-size: 1.15rem; }
+    .login-form label { margin-top: .45rem; }
+    .login-foot { margin-top: .6rem; }
+  }
+  @media print { .content, .topbar { margin-left: 0 !important; } .bottom-bar, .section-tabs, .profile-menu { display: none !important; } main.page-in { animation: none; } }
 </style>
 
   <style>
@@ -296,6 +440,7 @@
     stores: 'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8', library: 'M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5M9 7h7',
     notices: 'M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6', meetings: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
     integrity: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', monthly: 'M18 20V10M12 20V4M6 20v-6', children: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0', parentlogins: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M23 21v-2a4 4 0 0 0-3-3.87', reports: 'M3 3v18h18M7 14l4-4 4 4 5-5', system: 'M4 6h16M4 12h16M4 18h16M8 6v0M8 12v0M8 18v0', yearend: 'M5 12h14M13 6l6 6-6 6',
+    home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', menu: 'M4 6h16M4 12h16M4 18h16',
     signout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
   };
   function icon(name) {
@@ -306,11 +451,47 @@
   function initials(name) { return String(name || '?').split(/\s+/).filter(String).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''); }
 
   function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); return el; }
+  var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function two(n) { return ('0' + n).slice(-2); }
+  /** One date style everywhere: 15 Dec 2026, 14:05. */
   function fmtDate(iso) {
     if (!iso) return '';
     var d = new Date(iso);
-    return isNaN(d) ? iso : d.toLocaleString([], { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return isNaN(d) ? iso : d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear() + ', ' + two(d.getHours()) + ':' + two(d.getMinutes());
   }
+  /** A calendar date (YYYY-MM-DD) as 15 Dec 2026; withDay adds the weekday (Tue 15 Dec). */
+  function fmtDay(ymd, withDay) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
+    if (!m) return ymd || '';
+    var d = new Date(+m[1], +m[2] - 1, +m[3]);
+    return withDay ? WEEKDAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] : d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+  }
+  /**
+   * Many screens show dates as the server sends them (2026-12-15). Rewrite those in visible text to the
+   * one house style as the screen is drawn. Form fields, raw audit values and exports are left alone.
+   */
+  var ISO_DAY = /\b(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])(?:[T ](\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?\b/g;
+  function tidyDates(node) {
+    if (!node) return;
+    if (node.nodeType === 3) {
+      var t = node.nodeValue;
+      if (t.length < 10 || t.indexOf('-') === -1) return;
+      var p = node.parentNode;
+      if (!p || p.closest && p.closest('pre, code, textarea, script, style, .keep-raw')) return;
+      var out = t.replace(ISO_DAY, function (all, y, mo, da, hh, mi) {
+        if (hh && /[TZ+]/.test(all.slice(10))) return fmtDate(all);
+        return da.replace(/^0/, '') + ' ' + MONTHS[+mo - 1] + ' ' + y + (hh ? ', ' + hh + ':' + mi : '');
+      });
+      if (out !== t) node.nodeValue = out;
+      return;
+    }
+    if (node.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|PRE|CODE|INPUT|SELECT)$/.test(node.nodeName)) return;
+    for (var c = node.firstChild; c; c = c.nextSibling) tidyDates(c);
+  }
+  if (window.MutationObserver) new MutationObserver(function (list) {
+    list.forEach(function (m) { if (m.type === 'characterData') tidyDates(m.target); else Array.prototype.forEach.call(m.addedNodes, tidyDates); });
+  }).observe(root, { childList: true, subtree: true, characterData: true });
 
   function toast(msg, ms) {
     var t = h('div', null, msg);
@@ -417,6 +598,7 @@
     // The first dashboard comes back with the sign-in check: one trip to the server instead of two.
     return call('auth.me', { withDashboard: true }).then(function (d) {
       state.firstDashboard = d.dashboard || null;
+      if (d.dashboard && d.dashboard.approvals) state.waiting = d.dashboard.approvals.waiting || 0;
       state.parentHome = d.parentHome || null;
       state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.unread = d.unread || 0;
       if (d.user.mustChangePassword) { renderChangePassword(true); throw { code: 'PASSWORD_CHANGE_REQUIRED' }; }
@@ -596,51 +778,139 @@
     { id: 'account', group: 'My account', label: 'My account', show: function () { return true; }, render: viewAccount }
   ];
 
+  // Leaf pages are grouped into sections (hubs) so each office sees about a dozen menu items.
+  // A hub with more than one page the user may open shows its pages as section tabs.
+  var HUBS = [
+    { id: 'home', label: 'Home', icon: 'home', views: ['dashboard'] },
+    { id: 'approvals', label: 'Approvals', icon: 'approvals', views: ['approvals'] },
+    { id: 'students', label: 'Students', icon: 'students', views: ['students', 'parentlogins'], sep: true },
+    { id: 'academics', label: 'Academics and exams', icon: 'academics', views: ['academics', 'school'] },
+    { id: 'attendance', label: 'Attendance', icon: 'attendance', views: ['attendance'] },
+    { id: 'boarding', label: 'Boarding and health', icon: 'boarding', views: ['boarding', 'health'] },
+    { id: 'discipline', label: 'Discipline', icon: 'discipline', views: ['discipline'] },
+    { id: 'staffhub', label: 'Staff and leave', icon: 'staff', views: ['hr', 'staff'] },
+    { id: 'money', label: 'Money', icon: 'fees', views: ['fees', 'expenses', 'payroll'], sep: true },
+    { id: 'storeshub', label: 'Stores and library', icon: 'stores', views: ['stores', 'library'] },
+    { id: 'comms', label: 'Notices and meetings', icon: 'notices', views: ['notices', 'meetings'] },
+    { id: 'reportshub', label: 'Reports', icon: 'reports', views: ['reports', 'monthly', 'yearend', 'system'] },
+    { id: 'admin', label: 'Settings', icon: 'settings', views: ['settings', 'users', 'audit'], sep: true },
+    { id: 'family', label: 'My children', icon: 'children', views: ['children'] },
+    // Reached from the bell and the profile menu, not the main menu.
+    { id: 'alertshub', label: 'Alerts', icon: 'alerts', views: ['alerts'], hidden: true },
+    { id: 'me', label: 'My account', icon: 'account', views: ['account', 'integrity'], hidden: true }
+  ];
+  var VIEW_LABEL_IN_HUB = { school: 'Classes and terms', staff: 'Staff register', expenses: 'Payments and budget', payroll: 'Payroll', parentlogins: 'Parent logins', monthly: 'Monthly report', yearend: 'Year-end', system: 'System health', users: 'User accounts', audit: 'Audit log', fees: 'Fees', health: 'Health', library: 'Library', meetings: 'Meetings', integrity: 'Integrity' };
+  // The bottom bar on phones: Home, Approvals, the office's main daily job, More.
+  var MAIN_JOB = [['TEACHER', 'attendance'], ['HOD', 'academics'], ['BURSAR', 'fees'], ['MATRON', 'boarding'], ['PATRON', 'boarding'], ['HEALTH', 'health'],
+    ['LIBRARIAN', 'library'], ['STORES', 'stores'], ['HR', 'hr'], ['EXAM_SEC', 'academics'], ['DOS', 'academics'], ['REGISTRAR', 'students'], ['DEAN', 'discipline'],
+    ['PRINCIPAL', 'students'], ['DEPUTY', 'students'], ['MD', 'fees'], ['AUDITOR', 'reports'], ['IT_OFFICER', 'users'], ['BOARD_CHAIR', 'meetings'], ['PTA_CHAIR', 'notices']];
+  var JOB_LABEL = { attendance: 'Register', academics: 'Marks', fees: 'Fees', boarding: 'Boarding', health: 'Health', library: 'Library', stores: 'Stores', hr: 'Leave', students: 'Students', discipline: 'Discipline', reports: 'Reports', users: 'Accounts', meetings: 'Meetings', notices: 'Notices' };
+
+  function viewById(id) { return (isParent() ? PARENT_VIEWS : VIEWS).filter(function (x) { return x.id === id; })[0]; }
+  function visible(id) { var v = viewById(id); return !!(v && v.show()); }
+  function hubOf(id) { return HUBS.filter(function (hb) { return hb.views.indexOf(id) !== -1; })[0]; }
+  function hubViews(hb) { return hb.views.filter(visible); }
+  function go(id) { state.view = id; route(); }
+  function mainJob() {
+    var roles = (state.user && state.user.roles) || [];
+    for (var i = 0; i < MAIN_JOB.length; i++) if (roles.indexOf(MAIN_JOB[i][0]) !== -1 && visible(MAIN_JOB[i][1]) && MAIN_JOB[i][1] !== 'approvals') return MAIN_JOB[i][1];
+    return null;
+  }
+  function greeting() { var hr = new Date().getHours(); return hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening'; }
+
   function route() {
     var LIST = isParent() ? PARENT_VIEWS : VIEWS;
     var v = LIST.filter(function (x) { return x.id === state.view && x.show(); })[0] || LIST[0];
     state.view = v.id;
     if (v.id !== 'dashboard') state.firstDashboard = null;
+    var curHub = hubOf(v.id);
+    if (curHub) (state.hubLast = state.hubLast || {})[curHub.id] = v.id;
     var backdrop = h('div', { class: 'nav-backdrop', onclick: function () { toggleMenu(false); } });
-    var menuBtn = h('button', { id: 'menuBtn', type: 'button', 'aria-controls': 'nav', 'aria-expanded': 'false', onclick: function () { toggleMenu(!nav.classList.contains('open')); } },
-      h('span', { class: 'bars', 'aria-hidden': 'true' }), 'Menu');
     function toggleMenu(open) {
       nav.classList.toggle('open', open); backdrop.classList.toggle('open', open);
-      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (open) { var a = nav.querySelector('a.active') || nav.querySelector('a'); if (a) a.focus(); } else menuBtn.focus();
+      var more = document.getElementById('moreBtn'); if (more) more.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) { var a = nav.querySelector('a.active') || nav.querySelector('a'); if (a) a.focus(); }
     }
-    document.onkeydown = function (e) { if (e.key === 'Escape' && nav.classList.contains('open')) toggleMenu(false); };
-    var GROUPS = ['Home', 'School', 'Money', 'Administration', 'My account'];
-    var shown = LIST.filter(function (x) { return x.show(); }).map(function (x, i) { return { x: x, i: i }; })
-      .sort(function (a, b) { return (GROUPS.indexOf(a.x.group) - GROUPS.indexOf(b.x.group)) || (a.i - b.i); })
-      .map(function (o) { return o.x; });
-    var navItems = [], lastGroup = null;
-    shown.forEach(function (x) {
-      if (x.group !== lastGroup) { navItems.push(h('div', { class: 'nav-title' }, x.group)); lastGroup = x.group; }
-      navItems.push(h('a', { href: '#', class: x.id === v.id ? 'active' : '', 'aria-current': x.id === v.id ? 'page' : null,
-        onclick: function (e) { e.preventDefault(); state.view = x.id; route(); } }, icon(x.id), x.label));
+    document.onkeydown = function (e) { if (e.key === 'Escape') { toggleMenu(false); closeProfile(); } };
+    var navItems = [];
+    HUBS.forEach(function (hb) {
+      if (hb.hidden) return;
+      var vs = hubViews(hb);
+      if (!vs.length) return;
+      if (hb.sep && navItems.length) navItems.push(h('div', { class: 'nav-sep', role: 'separator' }));
+      var on = curHub === hb;
+      var count = hb.id === 'approvals' ? state.waiting : 0;
+      navItems.push(h('a', { href: '#', class: on ? 'active' : '', 'aria-current': on ? 'page' : null,
+        onclick: function (e) { e.preventDefault(); toggleMenu(false); var last = state.hubLast && state.hubLast[hb.id]; go(last && vs.indexOf(last) !== -1 ? last : vs[0]); } },
+        icon(hb.icon), h('span', { class: 'nav-label' }, hb.label), count ? h('span', { class: 'count' }, String(count)) : null));
     });
     var nav = h('nav', { class: 'side', id: 'nav', 'aria-label': 'Main menu' },
-      h('div', { class: 'nav-head' }, logo(''), h('span', null, 'Menu'),
-        h('button', { type: 'button', 'aria-label': 'Close menu', onclick: function () { toggleMenu(false); } }, 'Close')),
-      navItems,
-      h('a', { href: '#', onclick: function (e) { e.preventDefault(); logout(); } }, icon('signout'), 'Sign out'));
-    var main = h('main', { id: 'main' });
-    clear(root).appendChild(h('div', null,
+      h('div', { class: 'nav-head' }, logo(''), h('span', { class: 'nav-brand' }, 'Bright Wave', h('small', null, 'High School')),
+        h('button', { type: 'button', class: 'nav-close', 'aria-label': 'Close menu', onclick: function () { toggleMenu(false); } }, '\u00d7')),
+      navItems);
+
+    // Profile menu: account, integrity, sign out (out of the main menu, where they were noise).
+    var profile = h('div', { class: 'profile-menu', id: 'profileMenu', role: 'menu', hidden: true },
+      h('div', { class: 'pm-head' }, h('b', null, state.user.fullName), h('span', { class: 'small muted' }, (state.user.roleNames || []).join(', '))),
+      visible('account') ? h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); closeProfile(); go('account'); } }, icon('account'), 'My account') : null,
+      visible('integrity') ? h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); closeProfile(); go('integrity'); } }, icon('integrity'), 'Integrity and concerns') : null,
+      h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); logout(); } }, icon('signout'), 'Sign out'));
+    var avatarBtn = h('button', { type: 'button', class: 'avatar-btn', 'aria-label': 'Your account', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'profileMenu',
+      onclick: function (e) { e.stopPropagation(); var open = profile.hidden; profile.hidden = !open; avatarBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); } },
+      h('span', { class: 'who hide-sm' }, h('b', null, state.user.fullName), (state.user.roleNames || []).slice(0, 2).join(', ')),
+      h('span', { class: 'avatar', 'aria-hidden': 'true' }, initials(state.user.fullName)));
+    function closeProfile() { var p = document.getElementById('profileMenu'); if (p) p.hidden = true; }
+    document.onclick = function (e) { if (!e.target.closest || !e.target.closest('#profileMenu')) closeProfile(); };
+
+    var bell = isParent() ? null : h('button', { type: 'button', class: 'icon-btn', id: 'alertsBtn', 'aria-label': 'Alerts' + (state.unread ? ', ' + state.unread + ' unread' : ''), onclick: function () { go('alerts'); } },
+      icon('alerts'), state.unread ? h('span', { class: 'badge' }, String(state.unread > 99 ? '99+' : state.unread)) : null);
+
+    // Bottom tab bar (phones only; hidden on wide screens where the menu stays open).
+    var bottom = null;
+    if (!isParent()) {
+      var job = mainJob();
+      var slots = [['dashboard', 'Home', 'home'], ['approvals', 'Approvals', 'approvals']];
+      if (job) slots.push([job, JOB_LABEL[job] || viewById(job).label, ICONS[job] ? job : hubOf(job).icon]);
+      bottom = h('nav', { class: 'bottom-bar no-print', 'aria-label': 'Quick links' },
+        slots.map(function (s) {
+          var on = v.id === s[0] || (s[0] !== 'dashboard' && s[0] !== 'approvals' && curHub && curHub === hubOf(s[0]));
+          var n = s[0] === 'approvals' ? state.waiting : 0;
+          return h('a', { href: '#', class: on ? 'on' : '', 'aria-current': on ? 'page' : null, onclick: function (e) { e.preventDefault(); go(s[0]); } },
+            icon(s[2]), h('span', null, s[1]), n ? h('span', { class: 'badge' }, String(n)) : null);
+        }),
+        h('a', { href: '#', id: 'moreBtn', 'aria-controls': 'nav', 'aria-expanded': 'false', class: '', onclick: function (e) { e.preventDefault(); toggleMenu(true); } }, icon('menu'), h('span', null, 'More')));
+    }
+
+    // Section tabs when the current section holds more than one page this user may open.
+    var sectionTabs = null;
+    if (curHub) {
+      var vs = hubViews(curHub);
+      if (vs.length > 1) sectionTabs = h('div', { class: 'section-tabs no-print', role: 'navigation', 'aria-label': curHub.label },
+        vs.map(function (id) {
+          return h('a', { href: '#', class: id === v.id ? 'on' : '', 'aria-current': id === v.id ? 'page' : null, onclick: function (e) { e.preventDefault(); go(id); } },
+            VIEW_LABEL_IN_HUB[id] || viewById(id).label);
+        }));
+    }
+
+    var pageTitle = curHub && curHub.id !== 'home' ? (curHub.id === 'me' ? 'My account' : curHub.label) : (state.schoolName || 'Bright Wave').replace(/ High School$/, '');
+    var main = h('main', { id: 'main', class: 'page-in' });
+    clear(root).appendChild(h('div', { class: 'shell' + (bottom ? ' has-bottom' : '') },
       h('header', { class: 'topbar' },
-        menuBtn,
-        logo(''),
-        h('span', { class: 'brand' }, state.schoolName || 'Bright Wave', h('small', { class: 'hide-sm' }, 'School Management System')),
-        isParent() ? null : h('button', { type: 'button', id: 'alertsBtn', 'aria-label': 'Alerts', onclick: function () { state.view = 'alerts'; route(); } },
-          'Alerts', state.unread ? h('span', { class: 'badge' }, String(state.unread)) : null),
-        h('span', { class: 'who' }, h('span', { class: 'hide-sm', style: 'text-align:right;line-height:1.2' }, h('b', { style: 'color:var(--navy);display:block' }, state.user.fullName), (state.user.roleNames || []).slice(0, 2).join(', ')),
-          h('span', { class: 'avatar', 'aria-hidden': 'true' }, initials(state.user.fullName)))),
-      h('div', { class: 'layout' }, backdrop, nav, main)));
+        isParent() ? h('button', { type: 'button', class: 'icon-btn menu-btn', 'aria-label': 'Open menu', 'aria-controls': 'nav', onclick: function () { toggleMenu(true); } }, icon('menu')) : null,
+        h('a', { href: '#', class: 'tb-crest', 'aria-label': 'Home', onclick: function (e) { e.preventDefault(); go(isParent() ? 'children' : 'dashboard'); } }, logo('')),
+        h('span', { class: 'brand' }, h('span', { class: 'tb-title' }, pageTitle), h('small', null, curHub && curHub.id !== 'home' ? (state.schoolName || 'Bright Wave High School') : fmtDay(today(), true))),
+        bell, avatarBtn, profile),
+      h('div', { class: 'layout' }, backdrop, nav, h('div', { class: 'content' }, sectionTabs, main)),
+      bottom));
     v.render(main);
     window.scrollTo(0, 0);
   }
 
-  function loading(main) { clear(main).appendChild(h('p', { class: 'muted' }, 'Loading…')); }
+  /** Placeholder blocks while a page loads, so the layout does not jump. */
+  function loading(main) {
+    clear(main).appendChild(h('div', { class: 'skeleton', 'aria-busy': 'true', 'aria-label': 'Loading' },
+      h('div', { class: 'sk sk-title' }), h('div', { class: 'sk sk-line' }), h('div', { class: 'sk sk-block' }), h('div', { class: 'sk sk-block' }), h('div', { class: 'sk sk-line short' })));
+  }
   function failed(main, e) { clear(main).appendChild(h('div', { class: 'alert error' }, (e && e.message) || 'Could not load.')); }
 
   // ---- Dashboard -------------------------------------------------------------------------------
@@ -651,100 +921,138 @@
     var first = state.firstDashboard;
     state.firstDashboard = null;
     (first ? Promise.resolve(first) : call('dashboard.get')).then(function (d) {
+      state.waiting = d.approvals.waiting || 0;
       var groups = {};
       d.duties.forEach(function (x) { (groups[x.frequency] = groups[x.frequency] || []).push(x); });
-      clear(main).appendChild(h('div', null,
-        h('div', { class: 'spread' },
-          h('div', null, h('h1', null, 'Welcome, ' + state.user.fullName),
-            h('p', { class: 'muted' }, state.user.roleNames.join(' · ') + ' — ' + d.school.year + ', Term ' + (d.school.termDates ? d.school.termDates.termNo : d.school.term) +
-              (d.school.termDates ? ' (' + d.school.termDates.startDate + ' to ' + d.school.termDates.endDate + ')' : ''))),
-          h('button', { class: 'no-print', type: 'button', onclick: function () { window.print(); } }, 'Print')),
+      // 1. What needs this person now: only items with something to do, most urgent first.
+      var todo = [];
+      function need(n, label, view, level, note) { if (n) todo.push({ n: n, label: label, view: view, level: level || 'warn', note: note }); }
+      need(d.approvals.waiting, d.approvals.waiting === 1 ? 'Decision waiting for you' : 'Decisions waiting for you', 'approvals', 'bad', d.approvals.overdue ? d.approvals.overdue + ' overdue' : '');
+      if (d.academics) need(d.academics.marksDue, 'Mark sheets to submit', 'academics');
+      if (d.attendance && d.attendance.mine) d.attendance.mine.forEach(function (m) {
+        if (!m.am || !m.pm) need(1, (!m.am ? 'Morning' : 'Afternoon') + ' register for ' + m.classId + ' not taken', 'attendance');
+      });
+      if (d.attendance && d.attendance.school) {
+        var missing = d.attendance.school.classes - (new Date().getHours() >= 12 ? d.attendance.school.pmTaken : d.attendance.school.amTaken);
+        need(missing, 'Class registers not taken yet today', 'attendance', 'warn', d.attendance.school.amTaken + ' of ' + d.attendance.school.classes + ' morning, ' + d.attendance.school.pmTaken + ' afternoon');
+      }
+      if (d.attendance && d.attendance.staff && !d.attendance.staff.taken) need(1, 'Staff register not kept today', 'attendance');
+      if (d.boarding) {
+        need(d.boarding.rollsDue && d.boarding.rollsDue.length, 'Evening roll calls not taken', 'boarding');
+        need(d.boarding.overdue, 'Boarders overdue back from exeat', 'boarding', 'bad');
+        need(d.boarding.pending, 'Exeat requests waiting', 'boarding', 'info');
+      }
+      if (d.health) need(d.health.parentNotReached, 'Parents not reached about a sick student', 'health', 'bad');
+      if (d.discipline) {
+        need(d.discipline.awaiting, 'Discipline cases waiting for the Principal', 'discipline');
+        need(d.discipline.appeals, 'Discipline appeals waiting', 'discipline');
+        need(d.discipline.overdue, 'Discipline cases overdue', 'discipline', 'bad');
+      }
+      if (d.hr) {
+        need(d.hr.leavePending, 'Leave requests waiting', 'hr', 'info');
+        need(d.hr.contractsEnding, 'Contracts ending soon', 'hr');
+        need(d.hr.unverified, 'Staff not seen this year (yearly check)', 'hr', 'info');
+      }
+      if (d.stores) {
+        need(d.stores.toCheck, 'Deliveries for you to check', 'stores');
+        need(d.stores.toQuote, 'Purchases needing quotations', 'stores', 'info');
+        need(d.stores.toReceive, 'Orders to receive', 'stores', 'info');
+        need(d.stores.toPay, 'Suppliers to pay', 'stores', 'info');
+        need(d.stores.low, 'Items low in stock', 'stores');
+        need(d.stores.countsToCheck, 'Stock counts to confirm', 'stores', 'info');
+        need(d.stores.notCounted && d.stores.notCounted.length, 'Stores not counted this month', 'stores', 'warn', d.stores.notCounted && d.stores.notCounted.join(', '));
+      }
+      if (d.comms) {
+        need(d.comms.declarationDue ? 1 : 0, 'Declaration of interests ' + (d.comms.declarationDue || '') + ' not made', 'integrity');
+        need(d.comms.concernsNew, 'Confidential concerns received', 'integrity', 'bad');
+        need(d.comms.actions, 'Your meeting action items', 'meetings', d.comms.actionsOverdue ? 'bad' : 'info', d.comms.actionsOverdue ? d.comms.actionsOverdue + ' overdue' : '');
+        need(d.comms.minutesToSign, 'Minutes to sign', 'meetings');
+        need(d.comms.minutesOverdue, 'Minutes overdue', 'meetings', 'bad');
+      }
+      if (d.library) need(d.library.overdue, 'Library books overdue', 'library', 'info');
+      if (d.fees) need(d.fees.bankingsToConfirm, 'Bankings to confirm', 'fees');
+      if (d.payroll && d.payroll.status && !/paid|closed|approved/i.test(d.payroll.status)) need(1, 'Payroll ' + d.payroll.month + ': ' + d.payroll.status, 'payroll', 'info');
+      var rank = { bad: 0, warn: 1, info: 2 };
+      todo.sort(function (a, b) { return rank[a.level] - rank[b.level]; });
+
+      // 2. Facts about the school today, grouped, two to a row on phones.
+      var facts = [];
+      function sect(title, items) { items = items.filter(Boolean); if (items.length) facts.push(h('section', { class: 'dash-sect' }, h('h2', { class: 'eyebrow' }, title), h('div', { class: 'kpis' }, items))); }
+      function kpi(value, label, view, wide) {
+        var inner = [h('b', null, String(value)), h('span', null, label)];
+        return view && visible(view) ? h('a', { href: '#', class: 'kpi' + (wide ? ' wide' : ''), onclick: function (e) { e.preventDefault(); go(view); } }, inner)
+          : h('div', { class: 'kpi' + (wide ? ' wide' : '') }, inner);
+      }
+      if (d.students) sect('Students', [
+        kpi(d.students.active, 'Active · ' + d.students.girls + ' girls, ' + d.students.boys + ' boys', 'students'),
+        d.boarding ? null : kpi(d.students.boarders, 'Boarders'),
+        d.students.applicants ? kpi(d.students.applicants, 'Applicants waiting', 'students') : null,
+        d.academics && d.academics.openAssessments !== undefined ? kpi(d.academics.openAssessments, 'Assessments open for marks', 'academics') : null]);
+      if (d.attendance && (d.attendance.school || (d.attendance.staff && d.attendance.staff.taken))) sect('Attendance today', [
+        d.attendance.school ? kpi(d.attendance.school.absent, 'Students absent this morning', 'attendance') : null,
+        d.attendance.school ? kpi(d.attendance.school.late, 'Late this morning', 'attendance') : null,
+        d.attendance.staff && d.attendance.staff.taken ? kpi(d.attendance.staff.absent, 'Staff absent') : null,
+        d.attendance.staff && d.attendance.staff.taken ? kpi(d.attendance.staff.onLeave, 'Staff on leave') : null]);
+      if (d.boarding || d.health) sect('Boarding and health', [
+        d.boarding ? kpi(d.boarding.boarders, 'Boarders', 'boarding') : null,
+        d.boarding ? kpi(d.boarding.out, 'Out on exeat', 'boarding') : null,
+        d.health && d.health.visitsToday !== undefined ? kpi(d.health.visitsToday, 'Sick bay visits today', 'health') : null,
+        d.health ? kpi(d.health.away, 'Away for health reasons', 'health') : null]);
+      if (d.discipline) sect('Discipline', [
+        d.discipline.open !== undefined ? kpi(d.discipline.open, 'Open cases', 'discipline') : null,
+        d.discipline.suspended ? kpi(d.discipline.suspended, 'Suspended now', 'discipline') : null]);
+      if (d.fees) sect('Money', [
+        kpi(moneyList(d.fees.today), 'Fees received today', 'fees', true),
+        kpi(moneyList(d.fees.toBank), 'Cash and mobile money to bank', 'fees', true),
+        kpi(moneyList(d.fees.arrears), 'Owed by students', 'fees', true)]);
+      if (d.hr || d.staff) sect('Staff', [
+        d.staff ? kpi(d.staff.total, 'Staff · ' + d.staff.teaching + ' teaching', 'staff') : null,
+        d.hr ? kpi(d.hr.onLeave, 'On leave today', 'hr') : (d.staff ? kpi(d.staff.onLeave, 'On leave') : null)]);
+      if (d.library) sect('Library', [kpi(d.library.out, 'Books out', 'library')]);
+      if (d.accounts) sect('User accounts', [
+        kpi(d.accounts.active, 'Active', 'users'), kpi(d.accounts.pendingFirstLogin, 'Waiting for first sign-in', 'users'),
+        kpi(d.accounts.locked, 'Locked now', 'users'), kpi(d.accounts.disabled, 'Disabled', 'users')]);
+
+      var td = d.school.termDates;
+      var first1 = String(state.user.fullName || '').split(/\s+/)[0];
+      var coming = [];
+      if (d.comms && d.comms.nextMeeting) coming.push(actionRow(null, d.comms.nextMeeting.title, 'meetings', '', fmtDay(d.comms.nextMeeting.date, true) + (d.comms.nextMeeting.time ? ', ' + d.comms.nextMeeting.time : '')));
+      if (d.comms && d.comms.newNotices) coming.push(actionRow(null, d.comms.newNotices + ' new notice' + (d.comms.newNotices === 1 ? '' : 's') + ' this week', 'notices', ''));
+
+      clear(main).appendChild(h('div', { class: 'dash' },
+        h('div', { class: 'page-head' },
+          h('div', null, h('h1', null, greeting() + ', ' + first1),
+            h('p', { class: 'muted sub' }, (state.user.roleNames || []).join(' · ') + ' · ' +
+              (td ? 'Term ' + td.termNo + ' ends ' + fmtDay(td.endDate, true) : d.school.year + ', Term ' + d.school.term))),
+          h('button', { class: 'no-print ghost hide-sm', type: 'button', onclick: function () { window.print(); } }, 'Print')),
         d.settingsToSet && d.settingsToSet.length ? h('div', { class: 'alert warn' },
-          'Please set these before the related modules are used: ',
-          d.settingsToSet.map(function (s) { return s.label; }).join(', '), '. ',
-          h('button', { class: 'link', type: 'button', onclick: function () { state.view = 'settings'; route(); } }, 'Open Settings')) : null,
-        h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Waiting for your decision', d.approvals.waiting, d.approvals.overdue ? d.approvals.overdue + ' overdue' : '', 'approvals'),
-          linkStat('Unread alerts', d.unread, '', 'alerts')),
-        d.students ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          can('student_records', 'V') ? linkStat('Active students', d.students.active, '', 'students') : stat('Active students', d.students.active),
-          stat('Girls / boys', d.students.girls + ' / ' + d.students.boys), stat('Boarders', d.students.boarders),
-          stat('Applicants waiting', d.students.applicants)) : null,
-        d.academics ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          d.academics.marksDue !== undefined ? linkStat('Mark sheets to submit', d.academics.marksDue, d.academics.marksDue ? 'To do' : '', 'academics') : null,
-          d.academics.openAssessments !== undefined ? linkStat('Assessments open for marks', d.academics.openAssessments, '', 'academics') : null) : null,
-        d.attendance && d.attendance.mine ? h('div', { class: 'grid', style: 'margin-bottom:1rem' }, d.attendance.mine.map(function (m) {
-          var todo = !m.am ? 'Morning register not taken' : !m.pm ? 'Afternoon register not taken' : 'Both registers taken';
-          return linkStat('Today\u2019s register: ' + m.classId, todo, !m.am || !m.pm ? 'To do' : '', 'attendance');
-        })) : null,
-        d.attendance && d.attendance.school ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Morning registers taken', d.attendance.school.amTaken + ' of ' + d.attendance.school.classes, '', 'attendance'),
-          linkStat('Afternoon registers taken', d.attendance.school.pmTaken + ' of ' + d.attendance.school.classes, '', 'attendance'),
-          stat('Students absent this morning', d.attendance.school.absent), stat('Late this morning', d.attendance.school.late)) : null,
-        d.attendance && d.attendance.staff ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          d.attendance.staff.taken ? [stat('Staff absent today', d.attendance.staff.absent), stat('Staff late today', d.attendance.staff.late), stat('Staff on leave', d.attendance.staff.onLeave)]
-            : linkStat('Staff register', 'Not kept yet today', 'To do', 'attendance')) : null,
-        d.boarding ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Boarders', d.boarding.boarders, '', 'boarding'),
-          linkStat('Out on exeat', d.boarding.out, d.boarding.overdue ? d.boarding.overdue + ' overdue' : '', 'boarding'),
-          linkStat('Exeats waiting', d.boarding.pending, '', 'boarding'),
-          d.boarding.rollsDue && d.boarding.rollsDue.length ? linkStat('Evening roll calls not taken', d.boarding.rollsDue.length, 'To do', 'boarding') : null) : null,
-        d.hr ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Staff on leave today', d.hr.onLeave, '', 'hr'),
-          d.hr.leavePending ? linkStat('Leave requests waiting', d.hr.leavePending, '', 'hr') : null,
-          d.hr.contractsEnding ? linkStat('Contracts ending soon', d.hr.contractsEnding, 'Renew or plan', 'hr') : null,
-          d.hr.unverified ? linkStat('Staff not seen this year', d.hr.unverified, 'Yearly check', 'hr') : null) : null,
-        d.payroll ? h('div', { class: 'grid', style: 'margin-bottom:1rem' }, linkStat('Payroll ' + d.payroll.month, d.payroll.status, '', 'payroll')) : null,
-        d.stores ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          d.stores.toQuote ? linkStat('Purchases needing quotations', d.stores.toQuote, '', 'stores') : null,
-          d.stores.toReceive ? linkStat('Orders to receive', d.stores.toReceive, '', 'stores') : null,
-          d.stores.toCheck ? linkStat('Deliveries for you to check', d.stores.toCheck, 'Second check', 'stores') : null,
-          d.stores.toPay ? linkStat('Suppliers to pay', d.stores.toPay, '', 'stores') : null,
-          d.stores.low ? linkStat('Items low in stock', d.stores.low, 'Re-order', 'stores') : null,
-          d.stores.countsToCheck ? linkStat('Stock counts to confirm', d.stores.countsToCheck, '', 'stores') : null,
-          d.stores.notCounted && d.stores.notCounted.length ? linkStat('Not counted this month', d.stores.notCounted.length, d.stores.notCounted.join(', '), 'stores') : null) : null,
-        d.comms ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          d.comms.declarationDue ? linkStat('Declaration of interests ' + d.comms.declarationDue, 'Not made yet', 'To do', 'integrity') : null,
-          d.comms.concernsNew ? linkStat('Confidential concerns received', d.comms.concernsNew, 'New', 'integrity') : null,
-          d.comms.actions ? linkStat('Your action items', d.comms.actions, d.comms.actionsOverdue ? d.comms.actionsOverdue + ' overdue' : '', 'meetings') : null,
-          d.comms.minutesToSign ? linkStat('Minutes to sign', d.comms.minutesToSign, 'To do', 'meetings') : null,
-          d.comms.minutesOverdue ? linkStat('Minutes overdue', d.comms.minutesOverdue, 'Write and sign', 'meetings') : null,
-          d.comms.nextMeeting ? linkStat('Next meeting: ' + d.comms.nextMeeting.title, d.comms.nextMeeting.date + (d.comms.nextMeeting.time ? ' ' + d.comms.nextMeeting.time : ''), '', 'meetings') : null,
-          d.comms.newNotices ? linkStat('New notices this week', d.comms.newNotices, '', 'notices') : null) : null,
-        d.library ? h('div', { class: 'grid', style: 'margin-bottom:1rem' }, linkStat('Library books out', d.library.out, d.library.overdue ? d.library.overdue + ' overdue' : '', 'library')) : null,
-        d.discipline ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          d.discipline.open !== undefined ? linkStat('Open discipline cases', d.discipline.open, d.discipline.overdue ? d.discipline.overdue + ' overdue' : '', 'discipline') : null,
-          d.discipline.awaiting ? linkStat('Waiting for the Principal', d.discipline.awaiting, '', 'discipline') : null,
-          d.discipline.suspended ? linkStat('Suspended now', d.discipline.suspended, '', 'discipline') : null,
-          d.discipline.appeals ? linkStat('Discipline appeals waiting', d.discipline.appeals, '', 'discipline') : null) : null,
-        d.health ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Away for health reasons', d.health.away, d.health.parentNotReached ? d.health.parentNotReached + ' parent not reached' : '', 'health'),
-          d.health.visitsToday !== undefined ? linkStat('Sick bay visits today', d.health.visitsToday, '', 'health') : null) : null,
-        d.fees ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          linkStat('Fees received today', moneyList(d.fees.today), '', 'fees'),
-          linkStat('Cash and mobile money to bank', moneyList(d.fees.toBank), '', 'fees'),
-          linkStat('Fees owed (arrears)', moneyList(d.fees.arrears), '', 'fees'),
-          linkStat('Bankings to confirm', d.fees.bankingsToConfirm, '', 'fees')) : null,
-        d.staff ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          stat('Staff', d.staff.total), stat('Teaching', d.staff.teaching), stat('Non-teaching', d.staff.nonTeaching), stat('On leave', d.staff.onLeave)) : null,
-        d.accounts ? h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          stat('Active accounts', d.accounts.active), stat('Waiting for first sign-in', d.accounts.pendingFirstLogin),
-          stat('Locked now', d.accounts.locked), stat('Disabled', d.accounts.disabled)) : null,
-        h('div', { class: 'card' },
-          h('h2', null, 'Your duties and meetings'),
-          d.duties.length ? Object.keys(groups).map(function (f) {
-            return h('div', null, h('h3', { style: 'margin-top:.8rem' }, FREQ_LABEL[f] || f),
-              h('ul', null, groups[f].map(function (x) {
-                return h('li', null, x.phase ? h('b', null, x.phase + ': ') : null, x.title,
-                  x.type === 'MEETING' ? h('span', { class: 'tag' }, 'You chair') : null,
-                  x.details ? h('div', { class: 'small muted' }, x.details) : null);
-              })));
-          }) : h('p', { class: 'muted' }, 'No scheduled duties for your office.'))));
+          'Please set these before the related modules are used: ', d.settingsToSet.map(function (s) { return s.label; }).join(', '), '. ',
+          h('button', { class: 'link', type: 'button', onclick: function () { go('settings'); } }, 'Open Settings')) : null,
+        h('div', { class: 'dash-cols' },
+          h('div', null,
+            h('h2', { class: 'eyebrow' }, 'Needs you now'),
+            todo.length ? h('div', { class: 'action-list' }, todo.map(function (t) { return actionRow(t.n, t.label, t.view, t.level, t.note); }))
+              : h('div', { class: 'card all-clear' }, h('b', null, 'Nothing waiting for you.'), h('span', { class: 'muted' }, ' You are up to date.')),
+            coming.length ? [h('h2', { class: 'eyebrow' }, 'Coming up'), h('div', { class: 'action-list' }, coming)] : null,
+            h('details', { class: 'card duties' },
+              h('summary', null, 'Your duties and meetings'),
+              d.duties.length ? Object.keys(groups).map(function (f) {
+                return h('div', null, h('h3', null, FREQ_LABEL[f] || f),
+                  h('ul', null, groups[f].map(function (x) {
+                    return h('li', null, x.phase ? h('b', null, x.phase + ': ') : null, x.title,
+                      x.type === 'MEETING' ? h('span', { class: 'tag' }, 'You chair') : null,
+                      x.details ? h('div', { class: 'small muted' }, x.details) : null);
+                  })));
+              }) : h('p', { class: 'muted' }, 'No scheduled duties for your office.'))),
+          h('div', null, facts))));
     }).catch(function (e) { failed(main, e); });
   }
-  function linkStat(label, n, warn, view) {
-    return h('a', { href: '#', class: 'stat' + (String(n).length > 14 ? ' long' : ''), style: 'text-decoration:none;color:inherit', onclick: function (e) { e.preventDefault(); state.view = view; route(); } },
-      h('b', null, String(n)), h('span', { class: 'small muted' }, label), warn ? h('div', null, h('span', { class: 'tag bad' }, warn)) : null);
+  function actionRow(n, label, view, level, note) {
+    var ok = visible(view);
+    return h(ok ? 'a' : 'div', { href: ok ? '#' : null, class: 'action-row', onclick: ok ? function (e) { e.preventDefault(); go(view); } : null },
+      n !== null && n !== undefined ? h('span', { class: 'num ' + (level || 'info') }, String(n)) : null,
+      h('span', { class: 'al' }, label, note ? h('small', null, note) : null),
+      ok ? h('span', { class: 'chev', 'aria-hidden': 'true' }, '\u203a') : null);
   }
   function stat(label, n) { return h('div', { class: 'stat' + (String(n).length > 14 ? ' long' : '') }, h('b', null, String(n)), h('span', { class: 'small muted' }, label)); }
 
@@ -1208,8 +1516,9 @@
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
   function tabs(current, list, go) {
-    return h('div', { class: 'row no-print', style: 'margin-bottom:.8rem' }, list.map(function (t) {
-      return h('button', { type: 'button', class: t[0] === current ? 'primary' : '', onclick: function () { go(t[0]); } }, t[1]);
+    return h('div', { class: 'tabs no-print', role: 'tablist' }, list.map(function (t) {
+      return h('button', { type: 'button', role: 'tab', 'aria-selected': t[0] === current ? 'true' : 'false', class: t[0] === current ? 'on' : '',
+        onclick: function () { go(t[0]); } }, t[1]);
     }));
   }
 
@@ -1665,29 +1974,55 @@
   function sexWord(s) { return s === 'F' ? 'Female' : s === 'M' ? 'Male' : ''; }
   function resWord(r) { return r === 'BOARDER' ? 'Boarder' : 'Day'; }
 
+  /** Secondary page actions folded into one "More" menu so the page starts with its content. */
+  function moreMenu(items) {
+    items = items.filter(Boolean);
+    if (!items.length) return null;
+    var d = h('details', { class: 'more-menu no-print' }, h('summary', { class: 'btn' }, 'More actions'),
+      h('div', { class: 'mm-list', role: 'menu' }, items.map(function (it) {
+        return h('button', { type: 'button', role: 'menuitem', onclick: function () { d.open = false; it[1](); } }, it[0]);
+      })));
+    return d;
+  }
+  function chips(current, list, pick) {
+    return h('div', { class: 'chips no-print', role: 'group' }, list.map(function (c) {
+      return h('button', { type: 'button', class: 'chip' + (c[0] === current ? ' on' : ''), 'aria-pressed': c[0] === current ? 'true' : 'false', onclick: function () { pick(c[0]); } }, c[1]);
+    }));
+  }
+
   function viewStudents(main) {
-    var q = state.studentQuery = state.studentQuery || { search: '', classId: '', status: 'ACTIVE', residence: '', page: 1 };
+    var q = state.studentQuery = state.studentQuery || { search: '', classId: '', status: 'ACTIVE', residence: '', page: 1, pageSize: 25 };
     var listBox = h('div');
     getSchool().then(function (sc) {
-      var search = h('input', { type: 'search', placeholder: 'Search name or admission number', 'aria-label': 'Search students', value: q.search });
-      var cls = h('select', { 'aria-label': 'Class' }, classOptions(sc.classes, q.classId, 'All classes'));
+      var search = h('input', { type: 'search', placeholder: 'Search name or admission no.', 'aria-label': 'Search students', value: q.search });
       var status = h('select', { 'aria-label': 'Status' }, options([['ACTIVE', 'Active'], ['APPLICANT', 'Applicants'], ['LEFT', 'Left'], ['GRADUATED', 'Graduated'], ['WITHDRAWN', 'Withdrawn'], ['REJECTED', 'Not admitted'], ['ALL', 'All']], q.status));
-      var res = h('select', { 'aria-label': 'Day or boarder' }, options([['', 'Day and boarders'], ['DAY', 'Day'], ['BOARDER', 'Boarders']], q.residence));
       var timer;
       search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function () { q.search = search.value; q.page = 1; load(); }, 350); });
-      cls.addEventListener('change', function () { q.classId = cls.value; q.page = 1; load(); });
       status.addEventListener('change', function () { q.status = status.value; q.page = 1; load(); });
-      res.addEventListener('change', function () { q.residence = res.value; q.page = 1; load(); });
+      // One row of chips replaces the class and day/boarder boxes; status sits behind Filter.
+      var chipKey = q.classId ? 'c:' + q.classId : q.residence ? 'r:' + q.residence : '';
+      var chipList = [['', 'All']].concat(sc.classes.filter(function (c) { return c.active; }).map(function (c) { return ['c:' + c.id, c.name.replace(/^Senior /, 'S')]; }),
+        [['r:BOARDER', 'Boarders'], ['r:DAY', 'Day']]);
+      var chipBox = h('div');
+      function drawChips() {
+        clear(chipBox).appendChild(chips(chipKey, chipList, function (k) {
+          chipKey = k; q.classId = k.indexOf('c:') === 0 ? k.slice(2) : ''; q.residence = k.indexOf('r:') === 0 ? k.slice(2) : ''; q.page = 1; drawChips(); load();
+        }));
+      }
+      drawChips();
+      var filterBox = h('div', { class: 'filter-box', hidden: q.status === 'ACTIVE' }, field('Show', status));
       var editor = can('student_records', 'E');
       clear(main).appendChild(h('div', null,
-        h('div', { class: 'spread' }, h('h1', null, 'Students'),
+        h('div', { class: 'page-head' }, h('h1', null, 'Students'),
           h('div', { class: 'row no-print' },
-            editor ? h('button', { class: 'primary', type: 'button', onclick: function () { studentForm(null, sc, load); } }, 'New applicant') : null,
-            editor ? h('button', { type: 'button', onclick: function () { importDialog(load); } }, 'Import from register') : null,
-            h('button', { type: 'button', onclick: function () { printClassList(sc, q.classId); } }, 'Print class list'),
-            h('button', { type: 'button', onclick: function () { printIdCards(sc, q.classId); } }, 'Print ID cards'))),
-        h('div', { class: 'card no-print' }, h('div', { class: 'grid' }, search, cls, status, res)),
-        listBox));
+            editor ? h('button', { class: 'primary', type: 'button', onclick: function () { studentForm(null, sc, load); } }, '+ New applicant') : null,
+            moreMenu([
+              editor ? ['Import from register', function () { importDialog(load); }] : null,
+              ['Print class list', function () { printClassList(sc, q.classId); }],
+              ['Print ID cards', function () { printIdCards(sc, q.classId); }]]))),
+        h('div', { class: 'searchbar no-print' }, search,
+          h('button', { type: 'button', class: 'ghost', 'aria-expanded': String(!filterBox.hidden), onclick: function (e) { filterBox.hidden = !filterBox.hidden; e.currentTarget.setAttribute('aria-expanded', String(!filterBox.hidden)); } }, 'Filter')),
+        filterBox, chipBox, listBox));
       load();
     }).catch(function (e) { failed(main, e); });
 
@@ -1695,20 +2030,18 @@
       loading(listBox);
       call('students.list', q).then(function (r) {
         clear(listBox);
-        if (!r.rows.length) { listBox.appendChild(h('p', { class: 'muted' }, 'No students match.')); return; }
-        listBox.appendChild(h('table', { class: 'stack' },
-          h('thead', null, h('tr', null, ['Admission no.', 'Name', 'Class', 'Sex', 'Day or boarder', 'Status'].map(function (t) { return h('th', null, t); }))),
-          h('tbody', null, r.rows.map(function (s) {
-            return h('tr', null,
-              h('td', { 'data-label': 'Admission no.' }, s.admissionNo || '—'),
-              h('td', { 'data-label': 'Name' }, h('a', { href: '#', onclick: function (e) { e.preventDefault(); openStudent(s.id, load); } }, s.name)),
-              h('td', { 'data-label': 'Class' }, s.classId),
-              h('td', { 'data-label': 'Sex' }, sexWord(s.sex)),
-              h('td', { 'data-label': 'Day or boarder' }, resWord(s.residence)),
-              h('td', { 'data-label': 'Status' }, studentTag(s.status)));
-          }))),
-          h('p', { class: 'small muted' }, r.total + ' student' + (r.total === 1 ? '' : 's')),
-          pager(r, function (p) { q.page = p; load(); }));
+        if (!r.rows.length) { listBox.appendChild(h('p', { class: 'muted empty' }, 'No students match.')); return; }
+        listBox.appendChild(h('div', null,
+          h('ul', { class: 'list' }, r.rows.map(function (s) {
+            return h('li', null, h('a', { href: '#', class: 'list-row', onclick: function (e) { e.preventDefault(); openStudent(s.id, load); } },
+              h('span', { class: 'initials', 'aria-hidden': 'true' }, initials(s.name)),
+              h('span', { class: 'lr-main' }, h('b', null, s.name),
+                h('small', null, [s.admissionNo || 'No admission no.', s.classId, resWord(s.residence), sexWord(s.sex)].filter(Boolean).join(' \u00b7 '))),
+              s.status !== 'ACTIVE' ? studentTag(s.status) : null,
+              h('span', { class: 'chev', 'aria-hidden': 'true' }, '\u203a')));
+          })),
+          h('p', { class: 'small muted list-foot' }, 'Showing ' + ((r.page - 1) * r.pageSize + 1) + '\u2013' + ((r.page - 1) * r.pageSize + r.rows.length) + ' of ' + r.total),
+          pager(r, function (p) { q.page = p; load(); })));
       }).catch(function (e) { failed(listBox, e); });
     }
   }
@@ -4331,6 +4664,12 @@
     return keys.length ? keys.map(function (c) { return money(c, obj[c]); }).join(' · ') : 'None';
   }
 
+  /** Each currency on its own line, so large SSP figures never wrap mid-number. */
+  function moneyLines(obj) {
+    var keys = Object.keys(obj || {}).sort();
+    return keys.length ? keys.map(function (c) { return h('span', { class: 'ml' }, money(c, obj[c])); }) : 'None';
+  }
+
   function viewFees(main) {
     var tab = state.feesTab || 'collect';
     loading(main);
@@ -4339,9 +4678,12 @@
       var list = [['collect', 'Student accounts'], ['arrears', 'Arrears'], ['receipts', 'Receipts'], ['banking', 'Banking and cash book'], ['structure', 'Fee structure']];
       clear(main).appendChild(h('div', null,
         h('h1', null, 'Fees and money'),
-        h('div', { class: 'grid', style: 'margin-bottom:1rem' },
-          stat('Collected today', moneyList(ov.today)), stat('Waiting to be banked', moneyList(ov.toBank)),
-          stat('Owed by students', moneyList(ov.arrears)), stat('Bankings to confirm', ov.bankingsToConfirm)),
+        h('div', { class: 'summary-card' },
+          h('span', { class: 'sc-label' }, 'Collected today'), h('b', { class: 'sc-big' }, moneyLines(ov.today)),
+          h('div', { class: 'sc-row' }, h('span', null, 'Waiting to be banked'), h('span', null, moneyLines(ov.toBank))),
+          h('div', { class: 'sc-row' }, h('span', null, 'Owed by students'), h('span', null, moneyLines(ov.arrears))),
+          ov.bankingsToConfirm ? h('a', { href: '#', class: 'sc-row sc-link', onclick: function (e) { e.preventDefault(); state.feesTab = 'banking'; viewFees(main); } },
+            h('span', null, 'Bankings to confirm'), h('span', null, String(ov.bankingsToConfirm) + ' \u203a')) : null),
         tabs(tab, list, function (t) { state.feesTab = t; viewFees(main); }),
         body));
       var reload = function () { viewFees(main); };
