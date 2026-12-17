@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612170816">
+  <meta name="bw-build" content="202612170828">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -609,13 +609,14 @@
 
   function loadMe() {
     // The first dashboard comes back with the sign-in check: one trip to the server instead of two.
-    return call('auth.me', { withDashboard: true }).then(function (d) {
-      state.firstDashboard = d.dashboard || null;
-      if (d.dashboard && d.dashboard.approvals) state.waiting = d.dashboard.approvals.waiting || 0;
-      state.parentHome = d.parentHome || null;
-      state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.unread = d.unread || 0;
-      if (d.user.mustChangePassword) { renderChangePassword(true); throw { code: 'PASSWORD_CHANGE_REQUIRED' }; }
-    });
+    return call('auth.me', { withDashboard: true }).then(applyMe);
+  }
+  function applyMe(d) {
+    state.firstDashboard = d.dashboard || null;
+    if (d.dashboard && d.dashboard.approvals) state.waiting = d.dashboard.approvals.waiting || 0;
+    state.parentHome = d.parentHome || null;
+    state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.unread = d.unread || 0;
+    if (d.user.mustChangePassword) { renderChangePassword(true); throw { code: 'PASSWORD_CHANGE_REQUIRED' }; }
   }
 
   // ---- Screens -------------------------------------------------------------------------------
@@ -645,10 +646,11 @@
     var form = h('form', {
       onsubmit: function (e) {
         e.preventDefault();
-        busy(btn, err, call('auth.login', { username: user.value, password: pass.value, deviceId: deviceId() })).then(function (d) {
+        busy(btn, err, call('auth.login', { username: user.value, password: pass.value, deviceId: deviceId(), withMe: true })).then(function (d) {
           state.token = d.token; store.set(d.token); state.lastActive = Date.now();
           pass.value = '';
-          return loadMe().then(function () { state.view = 'dashboard'; route(); });
+          // The account and first screen come back with the sign-in: one server trip instead of two.
+          return (d.me ? Promise.resolve(d.me).then(applyMe) : loadMe()).then(function () { state.view = 'dashboard'; route(); });
         }).catch(function () { pass.value = ''; pass.focus(); });
       }
     },
