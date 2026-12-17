@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612170828">
+  <meta name="bw-build" content="202612170943">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -350,8 +350,9 @@
 </style>
 
   <style>
-    #install { position: fixed; z-index: 50; left: 50%; bottom: 16px; transform: translateX(-50%); display: none; gap: 8px; align-items: center;
-      background: #14286e; color: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(20,40,110,.3); font-size: 14px; }
+    #install { position: fixed; z-index: 50; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: none; gap: 8px; align-items: center;
+      width: max-content; max-width: 94vw; background: #14286e; color: #fff; border-radius: 12px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(20,40,110,.3); font-size: 14px; }
+    body.has-bottom-bar #install { bottom: calc(76px + env(safe-area-inset-bottom)); }
     #install button { font: inherit; border: 0; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
     #install .yes { background: #1f4fd8; color: #fff; font-weight: 700; }
     #install .no { background: transparent; color: #cdd8ff; }
@@ -375,6 +376,57 @@
     (function () {
       var p = new URLSearchParams(location.search).get('setpw');
       if (p && /^[a-f0-9]{64}$/.test(p)) { document.getElementById('app').setAttribute('data-link', p); history.replaceState(null, '', location.pathname); }
+    })();
+  </script>
+  <script>
+    // Install as an app. Chrome/Edge (Android, computer) hand us an install prompt; iPhone/iPad never do,
+    // and in-app browsers (WhatsApp, Facebook) cannot install at all, so those get short steps instead.
+    // The offer also stays in the sign-in page and the profile menu, so "Not now" is never final.
+    (function () {
+      var deferred = null, bar = document.getElementById('install');
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var inApp = /FBAN|FBAV|Instagram|Line[/]|WhatsApp|; wv[)]/.test(ua);
+      var SNOOZE_DAYS = 14;
+      function installed() {
+        return navigator.standalone === true || (window.matchMedia && (matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches));
+      }
+      function snoozed() { var t = +localStorage.getItem('bw-install-snooze') || 0; return Date.now() < t; }
+      function showBar() {
+        if (installed() || snoozed()) return;
+        // Sit above the phone tab bar when someone is signed in.
+        document.body.classList.toggle('has-bottom-bar', !!document.querySelector('.bottom-bar'));
+        bar.style.display = 'flex';
+      }
+      function steps() {
+        var title = 'Install the app', lines;
+        if (inApp) lines = ['This page is open inside another app (such as WhatsApp), which cannot install apps.', 'Tap the ⋮ or … menu and choose "Open in browser" (Chrome or Safari), then install from there.'];
+        else if (ios) lines = ['1. Open this page in Safari.', '2. Tap the Share button (the square with an arrow pointing up).', '3. Scroll down and tap "Add to Home Screen", then "Add".'];
+        else lines = ['1. Open the browser menu (⋮ at the top right in Chrome).', '2. Tap "Install app" or "Add to Home screen".', '3. Tap "Install". The Bright Wave icon appears with your other apps.'];
+        var box = document.createElement('div');
+        box.className = 'overlay'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', title);
+        var card = document.createElement('div'); card.className = 'card';
+        var h = document.createElement('h2'); h.textContent = title; card.appendChild(h);
+        lines.forEach(function (l) { var p = document.createElement('p'); p.textContent = l; card.appendChild(p); });
+        var ok = document.createElement('button'); ok.className = 'primary'; ok.type = 'button'; ok.textContent = 'OK';
+        var act = document.createElement('div'); act.className = 'actions'; act.appendChild(ok); card.appendChild(act);
+        box.appendChild(card); document.body.appendChild(box);
+        function close() { box.remove(); }
+        ok.onclick = close; box.onclick = function (e) { if (e.target === box) close(); };
+        ok.focus();
+      }
+      function run() {
+        bar.style.display = 'none';
+        if (deferred) { var d = deferred; deferred = null; d.prompt(); return d.userChoice && d.userChoice.catch(function () {}); }
+        steps();
+      }
+      window.bwInstall = { installed: installed, run: run };
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; showBar(); });
+      window.addEventListener('appinstalled', function () { deferred = null; bar.style.display = 'none'; });
+      // iPhone and in-app browsers never fire beforeinstallprompt: offer the steps once in a while.
+      if (ios || inApp) setTimeout(showBar, 1500);
+      bar.querySelector('.yes').onclick = run;
+      bar.querySelector('.no').onclick = function () { bar.style.display = 'none'; localStorage.setItem('bw-install-snooze', String(Date.now() + SNOOZE_DAYS * 864e5)); };
     })();
   </script>
   <script>
@@ -454,7 +506,8 @@
     notices: 'M3 11l18-5v12L3 14v-3zM11.6 16.8a3 3 0 1 1-5.8-1.6', meetings: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
     integrity: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', monthly: 'M18 20V10M12 20V4M6 20v-6', children: 'M16 11a4 4 0 1 0-8 0M3 21a9 9 0 0 1 18 0', parentlogins: 'M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0 .01M23 21v-2a4 4 0 0 0-3-3.87', reports: 'M3 3v18h18M7 14l4-4 4 4 5-5', system: 'M4 6h16M4 12h16M4 18h16M8 6v0M8 12v0M8 18v0', yearend: 'M5 12h14M13 6l6 6-6 6',
     home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', menu: 'M4 6h16M4 12h16M4 18h16',
-    signout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9'
+    signout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+    install: 'M12 3v12M7 10l5 5 5-5M5 21h14'
   };
   function icon(name) {
     var span = document.createElement('span');
@@ -638,6 +691,9 @@
       h('div', { class: 'actions' }, h('button', { class: 'primary', type: 'button', onclick: function () { renderLogin(); } }, 'I have written it down: sign in'))));
   }
 
+  /** The school page (not the raw web app) can be installed; hide the offer once it runs as an app. */
+  function canInstall() { return !!(window.bwInstall && !window.bwInstall.installed()); }
+
   function renderLogin(message) {
     var err = h('div');
     var user = h('input', { id: 'u', name: 'username', autocomplete: 'username', autocapitalize: 'none', required: true });
@@ -666,7 +722,9 @@
         h('p', { class: 'muted' }, 'Sign in with the username the IT Officer gave you.'),
         message ? h('div', { class: 'alert info' }, message) : null,
         form,
-        h('p', { class: 'login-foot' }, h('button', { class: 'link', type: 'button', id: 'forgotBtn', onclick: function () { forgotForm(user.value); } }, 'Forgot your password?'), h('br'), name + ' Management System'))));
+        h('p', { class: 'login-foot' }, h('button', { class: 'link', type: 'button', id: 'forgotBtn', onclick: function () { forgotForm(user.value); } }, 'Forgot your password?'),
+          canInstall() ? [h('br'), h('button', { class: 'link', type: 'button', id: 'installBtn', onclick: function () { window.bwInstall.run(); } }, 'Install the app on this device')] : null,
+          h('br'), name + ' Management System'))));
     user.focus();
   }
 
@@ -869,6 +927,7 @@
       h('div', { class: 'pm-head' }, h('b', null, state.user.fullName), h('span', { class: 'small muted' }, (state.user.roleNames || []).join(', '))),
       visible('account') ? h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); closeProfile(); go('account'); } }, icon('account'), 'My account') : null,
       visible('integrity') ? h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); closeProfile(); go('integrity'); } }, icon('integrity'), 'Integrity and concerns') : null,
+      canInstall() ? h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); closeProfile(); window.bwInstall.run(); } }, icon('install'), 'Install the app') : null,
       h('a', { href: '#', role: 'menuitem', onclick: function (e) { e.preventDefault(); logout(); } }, icon('signout'), 'Sign out'));
     var avatarBtn = h('button', { type: 'button', class: 'avatar-btn', 'aria-label': 'Your account', 'aria-haspopup': 'menu', 'aria-expanded': 'false', 'aria-controls': 'profileMenu',
       onclick: function (e) { e.stopPropagation(); var open = profile.hidden; profile.hidden = !open; avatarBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); } },
@@ -5859,16 +5918,6 @@
 
   <script>
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
-    (function () {
-      var deferred = null, bar = document.getElementById('install');
-      window.addEventListener('beforeinstallprompt', function (e) {
-        e.preventDefault(); deferred = e;
-        if (localStorage.getItem('bw-install-dismissed')) return;
-        bar.style.display = 'flex';
-      });
-      bar.querySelector('.yes').onclick = function () { bar.style.display = 'none'; if (deferred) deferred.prompt(); };
-      bar.querySelector('.no').onclick = function () { bar.style.display = 'none'; localStorage.setItem('bw-install-dismissed', '1'); };
-    })();
   </script>
 </body>
 </html>
