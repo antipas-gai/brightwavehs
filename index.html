@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612170752">
+  <meta name="bw-build" content="202612170816">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -398,6 +398,19 @@
     clear: function () { try { sessionStorage.removeItem('bw.token'); } catch (e) { /* ignore */ } }
   };
 
+  /** A random id for this browser, so the server can limit wrong sign-ins per phone or computer. */
+  function deviceId() {
+    try {
+      var id = localStorage.getItem('bw.device');
+      if (!/^[a-f0-9]{32}$/.test(id || '')) {
+        var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a);
+        id = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+        localStorage.setItem('bw.device', id);
+      }
+      return id;
+    } catch (e) { return ''; }
+  }
+
   // ---- DOM helper -----------------------------------------------------------------------
   function h(tag, attrs) {
     var el = document.createElement(tag);
@@ -632,7 +645,7 @@
     var form = h('form', {
       onsubmit: function (e) {
         e.preventDefault();
-        busy(btn, err, call('auth.login', { username: user.value, password: pass.value })).then(function (d) {
+        busy(btn, err, call('auth.login', { username: user.value, password: pass.value, deviceId: deviceId() })).then(function (d) {
           state.token = d.token; store.set(d.token); state.lastActive = Date.now();
           pass.value = '';
           return loadMe().then(function () { state.view = 'dashboard'; route(); });
