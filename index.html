@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-title" content="Bright Wave">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="referrer" content="no-referrer">
-  <meta name="bw-build" content="202612170943">
+  <meta name="bw-build" content="202612180615">
   <link rel="preconnect" href="https://script.google.com">
   <link rel="preconnect" href="https://script.googleusercontent.com">
   <link rel="manifest" href="manifest.webmanifest">
@@ -668,7 +668,7 @@
     state.firstDashboard = d.dashboard || null;
     if (d.dashboard && d.dashboard.approvals) state.waiting = d.dashboard.approvals.waiting || 0;
     state.parentHome = d.parentHome || null;
-    state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.unread = d.unread || 0;
+    state.user = d.user; state.perms = d.permissions; state.timeoutMin = d.sessionTimeoutMinutes; state.schoolName = d.schoolName; state.siteUrl = d.siteUrl || ''; state.currencies = d.currencies && d.currencies.length ? d.currencies : ['SSP', 'USD', 'UGX']; state.defaultCurrency = d.defaultCurrency || state.currencies[0]; state.unread = d.unread || 0;
     if (d.user.mustChangePassword) { renderChangePassword(true); throw { code: 'PASSWORD_CHANGE_REQUIRED' }; }
   }
 
@@ -1577,6 +1577,12 @@
     return opts.concat(classes.filter(function (c) { return c.active; }).map(function (c) {
       return h('option', { value: c.id, selected: c.id === selected }, c.name);
     }));
+  }
+  /** Currency choices from Settings > Accepted currencies (SSP, USD, UGX). */
+  function currencyOptions(selected) {
+    var list = state.currencies || ['SSP', 'USD', 'UGX'];
+    if (selected && list.indexOf(selected) === -1) list = list.concat([selected]); // an old record in a currency since removed
+    return options(list.map(function (c) { return [c, c]; }), selected || state.defaultCurrency || list[0]);
   }
   function options(pairs, selected) {
     return pairs.map(function (p) { return h('option', { value: p[0], selected: p[0] === selected }, p[1]); });
@@ -3220,7 +3226,7 @@
       var f = { fullName: h('input', { maxlength: 100 }), sex: h('select', null, options([['', 'Choose'], ['F', 'Female'], ['M', 'Male']], '')), phone: h('input', { type: 'tel', maxlength: 30 }),
         jobTitle: h('input', { maxlength: 80 }), department: h('input', { maxlength: 60 }), category: h('select', null, options([['TEACHING', 'Teaching'], ['NON_TEACHING', 'Non-teaching']], 'TEACHING')),
         roleCode: h('select', null, options(roleOpts, '')), qualifications: h('input', { maxlength: 300 }), registration: h('select', null, typeOptions(m.regStatus, 'Teacher registration')),
-        startDate: h('input', { type: 'date' }), contractType: h('select', null, typeOptions(m.contractTypes, 'Choose')), endDate: h('input', { type: 'date' }), salary: h('input', { maxlength: 60, placeholder: 'e.g. SSP 450,000 a month' }),
+        startDate: h('input', { type: 'date' }), contractType: h('select', null, typeOptions(m.contractTypes, 'Choose')), endDate: h('input', { type: 'date' }), salary: h('input', { maxlength: 60, placeholder: 'e.g. SSP 450,000 or UGX 1,200,000 a month' }),
         selection: h('textarea', { rows: 3, maxlength: 2000 }) };
       var hire = formCard('Ask to hire', [field('Full name', f.fullName), field('Sex', f.sex), field('Phone', f.phone), field('Job title', f.jobTitle), field('Department', f.department), field('Teaching or not', f.category),
         field('Office in the system (if any)', f.roleCode), field('Qualifications', f.qualifications), field('Teacher registration', f.registration), field('Starts', f.startDate), field('Contract', f.contractType),
@@ -3465,7 +3471,7 @@
       value: function () { return rows.map(function (r) { return { description: r.d.value, qty: r.q.value, unit: r.u.value, price: r.p.value, stockItemId: r.s ? r.s.value : '' }; }).filter(function (x) { return x.description.trim(); }); } };
   }
   function poRequestForm(m, done) {
-    var err = h('div'), title = h('input', { maxlength: 120 }), dep = h('input', { maxlength: 80 }), reason = h('textarea', { rows: 2, maxlength: 500 }), cur = h('select', null, options([['SSP', 'SSP'], ['USD', 'USD']], 'SSP')), need = h('input', { type: 'date', min: today() });
+    var err = h('div'), title = h('input', { maxlength: 120 }), dep = h('input', { maxlength: 80 }), reason = h('textarea', { rows: 2, maxlength: 500 }), cur = h('select', null, currencyOptions()), need = h('input', { type: 'date', min: today() });
     var items = itemRows([], null);
     var btn = h('button', { class: 'primary', type: 'button', onclick: function () {
       busy(btn, err, call('purchases.request', { title: title.value, department: dep.value, reason: reason.value, currency: cur.value, neededBy: need.value, items: items.value() }, { write: true }))
@@ -3706,7 +3712,7 @@
   function assetForm(a, m, done) {
     var err = h('div'), name = h('input', { maxlength: 100, value: a ? a.name : '' }), cat = h('select', null, options(m.assetCategories.map(function (c) { return [c, c]; }), a ? a.category : m.assetCategories[0]));
     var loc = h('input', { maxlength: 100, value: a ? a.location : '' }), cus = h('input', { maxlength: 100, value: a ? a.custodian || '' : '' }), ser = h('input', { maxlength: 60, value: a ? a.serialNo || '' : '' });
-    var pd = h('input', { type: 'date', max: today(), value: a ? a.purchaseDate || '' : '' }), cur = h('select', null, options([['SSP', 'SSP'], ['USD', 'USD']], a && a.currency ? a.currency : 'USD')), cost = h('input', { type: 'number', min: 0, step: 'any', value: a && a.cost ? a.cost : '' });
+    var pd = h('input', { type: 'date', max: today(), value: a ? a.purchaseDate || '' : '' }), cur = h('select', null, currencyOptions(a && a.currency ? a.currency : 'USD')), cost = h('input', { type: 'number', min: 0, step: 'any', value: a && a.cost ? a.cost : '' });
     var cond = h('select', null, options(Object.keys(m.conditions).map(function (k) { return [k, m.conditions[k]]; }), a ? a.condition : 'GOOD')), st = h('select', null, options([['IN_USE', 'In use'], ['IN_STORE', 'In store'], ['REPAIR', 'Under repair']], a ? a.status : 'IN_USE'));
     var notes = h('input', { maxlength: 300, value: a ? a.notes || '' : '' });
     var btn = h('button', { class: 'primary', type: 'button', onclick: function () {
@@ -4738,7 +4744,7 @@
     return keys.length ? keys.map(function (c) { return money(c, obj[c]); }).join(' · ') : 'None';
   }
 
-  /** Each currency on its own line, so large SSP figures never wrap mid-number. */
+  /** Each currency on its own line, so large SSP and UGX figures never wrap mid-number. */
   function moneyLines(obj) {
     var keys = Object.keys(obj || {}).sort();
     return keys.length ? keys.map(function (c) { return h('span', { class: 'ml' }, money(c, obj[c])); }) : 'None';
@@ -5174,7 +5180,7 @@
     l = l || {};
     var err = h('div');
     var cat = h('select', null, options(b.categories.map(function (c) { return [c, c]; }), l.category || b.categories[0]));
-    var cur = h('select', null, options([['SSP', 'SSP'], ['USD', 'USD']], l.currency || 'SSP'));
+    var cur = h('select', null, currencyOptions(l.currency));
     var amt = h('input', { inputmode: 'decimal', required: true, value: l.amount || '' });
     var notes = h('input', { maxlength: 300, value: l.notes || '' });
     var btn = h('button', { class: 'primary', type: 'submit' }, 'Save');
@@ -5188,7 +5194,7 @@
 
   function waiverForm(s) {
     var err = h('div');
-    var cur = h('select', null, options([['SSP', 'SSP'], ['USD', 'USD']], 'SSP'));
+    var cur = h('select', null, currencyOptions());
     var amt = h('input', { inputmode: 'decimal', required: true });
     var reason = h('textarea', { rows: 3, required: true, maxlength: 500, placeholder: 'e.g. orphan, letter from church; staff child policy' });
     var btn = h('button', { class: 'primary', type: 'submit' }, 'Send for approval');
